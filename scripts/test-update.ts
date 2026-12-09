@@ -16,11 +16,11 @@ function check(label: string, actual: unknown, expected: unknown) {
 const SHA = 'a'.repeat(64);
 const release = (over: Partial<GitHubRelease> = {}): GitHubRelease => ({
   tag_name: 'v1.3.0',
-  html_url: 'https://github.com/acrazypie/slate-mobile/releases/tag/v1.3.0',
+  html_url: 'https://github.com/egenesi0/slate-mobile/releases/tag/v1.3.0',
   body: 'Notes',
   draft: false,
   prerelease: false,
-  assets: [{ name: 'slate-1.3.0.apk', browser_download_url: 'https://github.com/acrazypie/slate-mobile/releases/download/v1.3.0/slate-1.3.0.apk', digest: `sha256:${SHA}`, size: 6_000_000 }],
+  assets: [{ name: 'slate-1.3.0.apk', browser_download_url: 'https://github.com/egenesi0/slate-mobile/releases/download/v1.3.0/slate-1.3.0.apk', digest: `sha256:${SHA}`, size: 6_000_000 }],
   ...over,
 });
 

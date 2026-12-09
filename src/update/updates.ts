@@ -2,7 +2,7 @@
 // compares its version with the installed one, and offers the APK. Pure functions
 // here (no Capacitor), so scripts/test-update.ts can check them.
 
-export const UPDATE_REPO = 'acrazypie/slate-mobile';
+export const UPDATE_REPO = 'egenesi0/slate-mobile';
 export const LATEST_RELEASE_URL = `https://api.github.com/repos/${UPDATE_REPO}/releases/latest`;
 
 /** The release as GitHub's REST API returns it (only the fields used here). */
