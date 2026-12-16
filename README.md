@@ -124,3 +124,7 @@ Check the signature with `apksigner verify --print-certs` from the build-tools f
 
 Every release must also include the APK as `slate.apk` (same file, second asset). The website's
 download link points at `releases/latest/download/slate.apk`, so it always gets the newest release.
+
+## Development
+
+[Claude](https://claude.ai), Anthropic's AI assistant, is used to assist in the development of this project.
