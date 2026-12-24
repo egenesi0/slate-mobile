@@ -9,6 +9,7 @@ import { ShiftsScreen } from '../screens/ShiftsScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { Onboarding } from '../screens/Onboarding';
 import { startNotifications } from '../notify/notifications';
+import { startWidgets } from '../native/widgets';
 import { syncAppIconOnStart } from '../native/appIcon';
 import { Icon, type IconName } from '../ui/icons';
 import { useToast } from '../ui/controls';
@@ -42,6 +43,9 @@ export function App() {
 
   // Reminders, the new-version notice and taps on them; reschedules after every change.
   useEffect(() => startNotifications(() => setTab('settings')), []);
+
+  // The home-screen widgets show what the app writes for them.
+  useEffect(() => startWidgets(), []);
 
   // Other screens ask for a tab with a 'slate:navigate' event (see goToTab in SummaryPanel).
   useEffect(() => {

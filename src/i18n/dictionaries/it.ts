@@ -426,6 +426,39 @@ export const it = {
     "title": "Turni",
     "inMonth": "A {month}"
   },
+  "widgets": {
+    "until": "Fino alle {time}",
+    "days": "{n} giorni",
+    "more": "Altri {n}",
+    "paidWeek": "Ore pagate questa settimana",
+    "paidWeekShort": "Ore pagate",
+    "others": "Altri {n}",
+    "sum": "{n} turni, {h}h",
+    "sumOne": "1 turno, {h}h",
+    "noShifts": "Nessun turno",
+    "placeOne": "Tocca per metterne uno.",
+    "open": "Apri Slate per aggiornare",
+    "done": "fatte",
+    "lede": "Turni e ore nella schermata Home, senza aprire Slate.",
+    "howIos": "Tieni premuta la schermata Home, tocca Modifica, poi Aggiungi widget e cerca Slate. Prossimo turno e Ore stanno anche nella schermata di blocco.",
+    "howAndroid": "Tieni premuto un punto vuoto della schermata Home, tocca Widget e cerca Slate.",
+    "add": "Aggiungi {name}",
+    "failed": "La schermata Home non ha aggiunto il widget.",
+    "names": {
+      "next": "Prossimo turno",
+      "today": "Oggi",
+      "week": "Settimana",
+      "month": "Mese",
+      "hours": "Ore"
+    },
+    "hints": {
+      "next": "Il turno in corso o quello che viene dopo",
+      "today": "La giornata ora per ora",
+      "week": "Sette giorni, una riga ciascuno",
+      "month": "Tutto il mese a colori",
+      "hours": "Le ore pagate della settimana"
+    }
+  },
   "settings": {
     "title": "Impostazioni",
     "theme": "Tema",
@@ -433,7 +466,6 @@ export const it = {
     "themeDark": "Scuro",
     "themeSystem": "Sistema",
     "widgets": "Widget",
-    "widgetsSoon": "In arrivo",
     "viewSettings": "Viste",
     "accent": "Colore principale",
     "customColor": "Colore personalizzato",

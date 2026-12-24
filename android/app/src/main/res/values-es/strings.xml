@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget names and descriptions, the same as widgets.names and widgets.hints in src/i18n/dictionaries. -->
+    <string name="widget_next">Próximo turno</string>
+    <string name="widget_next_hint">El turno en curso o el que viene después</string>
+    <string name="widget_today">Hoy</string>
+    <string name="widget_today_hint">El día hora por hora</string>
+    <string name="widget_week">Semana</string>
+    <string name="widget_week_hint">Siete días, una fila cada uno</string>
+    <string name="widget_month">Mes</string>
+    <string name="widget_month_hint">Todo el mes en color</string>
+    <string name="widget_hours">Horas</string>
+    <string name="widget_hours_hint">Las horas pagadas de la semana</string>
+    <string name="widget_open">Abre Slate</string>
+    <!-- The same in every language. -->
+    <string name="app_name">Slate</string>
+    <string name="title_activity_main">Slate</string>
+    <string name="package_name">com.egenesio.slate</string>
+    <string name="custom_url_scheme">com.egenesio.slate</string>
+</resources>

@@ -425,6 +425,39 @@ export const es: Dictionary = {
     "title": "Turnos",
     "inMonth": "En {month}"
   },
+  "widgets": {
+    "until": "Hasta las {time}",
+    "days": "{n} días",
+    "more": "{n} más",
+    "paidWeek": "Horas pagadas esta semana",
+    "paidWeekShort": "Horas pagadas",
+    "others": "Otros {n}",
+    "sum": "{n} turnos, {h}h",
+    "sumOne": "1 turno, {h}h",
+    "noShifts": "Sin turnos",
+    "placeOne": "Toca para poner uno.",
+    "open": "Abre Slate para actualizar",
+    "done": "hechas",
+    "lede": "Tus turnos y horas en la pantalla de inicio, sin abrir Slate.",
+    "howIos": "Mantén pulsada la pantalla de inicio, toca Editar, luego Añadir widget y busca Slate. Próximo turno y Horas también caben en la pantalla de bloqueo.",
+    "howAndroid": "Mantén pulsado un hueco vacío de la pantalla de inicio, toca Widgets y busca Slate.",
+    "add": "Añadir {name}",
+    "failed": "La pantalla de inicio no ha añadido el widget.",
+    "names": {
+      "next": "Próximo turno",
+      "today": "Hoy",
+      "week": "Semana",
+      "month": "Mes",
+      "hours": "Horas"
+    },
+    "hints": {
+      "next": "El turno en curso o el que viene después",
+      "today": "El día hora por hora",
+      "week": "Siete días, una fila cada uno",
+      "month": "Todo el mes en color",
+      "hours": "Las horas pagadas de la semana"
+    }
+  },
   "settings": {
     "title": "Ajustes",
     "theme": "Tema",
@@ -432,7 +465,6 @@ export const es: Dictionary = {
     "themeDark": "Oscuro",
     "themeSystem": "Sistema",
     "widgets": "Widgets",
-    "widgetsSoon": "Próximamente",
     "viewSettings": "Vistas",
     "accent": "Color principal",
     "customColor": "Color personalizado",

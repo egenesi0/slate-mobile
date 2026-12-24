@@ -1,0 +1,41 @@
+/* Names in the widget gallery: "widgets" in src/i18n/dictionaries. */
+"next.name" = "Prochain service";
+"next.hint" = "Le service en cours ou le suivant";
+"today.name" = "Aujourd’hui";
+"today.hint" = "La journée heure par heure";
+"week.name" = "Semaine";
+"week.hint" = "Sept jours, une ligne chacun";
+"month.name" = "Mois";
+"month.hint" = "Tout le mois en couleur";
+"hours.name" = "Heures";
+"hours.hint" = "Les heures payées de la semaine";
+
+/* Before the app has written anything. */
+"open" = "Ouvrez Slate";
+
+/* The sample in the gallery. */
+"sample.morning" = "Matin";
+"sample.late" = "Soir";
+"sample.night" = "Nuit";
+"sample.gym" = "Sport";
+"text.now" = "Maintenant";
+"text.today" = "Aujourd’hui";
+"text.tomorrow" = "Demain";
+"text.dayOff" = "Jour de repos";
+"text.range" = "{start} – {end}";
+"text.untilLeft" = "Jusqu’à {time}, reste {left}";
+"text.allDay" = "Toute la journée";
+"text.nothing" = "Rien de prévu";
+"text.until" = "Jusqu’à {time}";
+"text.days" = "{n} jours";
+"text.more" = "{n} de plus";
+"text.off" = "Repos";
+"text.paidWeek" = "Heures payées cette semaine";
+"text.paidWeekShort" = "Heures payées";
+"text.others" = "{n} autres";
+"text.sum" = "{n} services, {h}h";
+"text.sumOne" = "1 service, {h}h";
+"text.noShifts" = "Aucun service";
+"text.placeOne" = "Touchez pour en placer un.";
+"text.open" = "Ouvrez Slate pour actualiser";
+"text.done" = "faites";

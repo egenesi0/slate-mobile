@@ -1,6 +1,6 @@
 {
   "name": "slate-app",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "private": true,
   "description": "Slate, the time-block weekly planner, as a local-only iOS and Android app built with Capacitor",
   "type": "module",
@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build",
     "typecheck": "tsc --noEmit -p .",
-    "test": "tsx scripts/test-recurrence.ts && tsx scripts/test-data.ts && tsx scripts/test-pay-rotations.ts && tsx scripts/test-update.ts && tsx scripts/test-donate.ts && tsx scripts/test-notify.ts && tsx scripts/test-summary.ts",
+    "test": "tsx scripts/test-recurrence.ts && tsx scripts/test-data.ts && tsx scripts/test-pay-rotations.ts && tsx scripts/test-update.ts && tsx scripts/test-donate.ts && tsx scripts/test-notify.ts && tsx scripts/test-summary.ts && tsx scripts/test-widgets.ts",
     "preview": "vite preview",
     "sync": "npm run build && npx cap sync",
     "android": "npm run sync && npx cap open android",

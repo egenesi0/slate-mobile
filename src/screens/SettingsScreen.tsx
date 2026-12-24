@@ -25,12 +25,13 @@ import { useUpdate } from '../update/useUpdate';
 import { LEAD_OPTIONS } from '../notify/plan';
 import { leadLabel, permission, requestPermission, type PermissionState } from '../notify/notifications';
 import type { NotificationSettings } from '../data/schema';
+import { WidgetsPage } from './WidgetsPage';
 import { SummaryRangePage } from './SummaryRangePage';
 import { takePendingSettingsPage } from './SummaryPanel';
 
 /** The pages of Settings: the main list, one page per section, and the two full pages. */
-type Page = 'main' | 'appearance' | 'views' | 'pay' | 'phone' | 'backup' | 'updates' | 'about' | 'calendars' | 'notifications' | 'summary';
-const SECTION_PAGES: Page[] = ['appearance', 'views', 'pay', 'phone', 'notifications', 'summary', 'backup', 'updates', 'about'];
+type Page = 'main' | 'appearance' | 'views' | 'pay' | 'phone' | 'backup' | 'updates' | 'about' | 'calendars' | 'notifications' | 'summary' | 'widgets';
+const SECTION_PAGES: Page[] = ['appearance', 'views', 'pay', 'phone', 'notifications', 'summary', 'backup', 'updates', 'about', 'widgets'];
 
 export function SettingsScreen() {
   const { t, locale } = useI18n();
@@ -154,6 +155,7 @@ export function SettingsScreen() {
     phone: { title: t.settingsPages.phone.title, lede: t.settingsPages.phone.lede },
     backup: { title: t.settingsPages.backup.title, lede: t.settingsPages.backup.lede },
     updates: { title: t.settingsPages.updates.title, lede: t.settingsPages.updates.lede },
+    widgets: { title: t.settings.widgets, lede: t.widgets.lede },
     about: { title: t.settingsPages.about.title, lede: t.settingsPages.about.lede },
   };
 
@@ -165,7 +167,7 @@ export function SettingsScreen() {
           <Group>
             <Row icon="palette" name={t.settingsPages.appearance.title} value={{ light: t.settings.themeLight, dark: t.settings.themeDark, system: t.settings.themeSystem }[settings.theme]} chevron onClick={() => setPage('appearance')} />
             <Row icon="eye" name={t.settings.viewSettings} value={t.views[settings.defaultView]} chevron onClick={() => setPage('views')} />
-            <Row icon="layout" name={t.settings.widgets} value={t.settings.widgetsSoon} />
+            <Row icon="layout" name={t.settings.widgets} chevron onClick={() => setPage('widgets')} />
             <ChoiceRow
               icon="globe"
               name={t.settings.language}
@@ -279,6 +281,8 @@ export function SettingsScreen() {
       </Group>
       </>
       )}
+
+      {page === 'widgets' && <WidgetsPage />}
 
       {page === 'pay' && (
       <Group>

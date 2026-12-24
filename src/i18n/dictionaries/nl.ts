@@ -425,6 +425,39 @@ export const nl: Dictionary = {
     "title": "Diensten",
     "inMonth": "In {month}"
   },
+  "widgets": {
+    "until": "Tot {time}",
+    "days": "{n} dagen",
+    "more": "Nog {n}",
+    "paidWeek": "Betaalde uren deze week",
+    "paidWeekShort": "Betaalde uren",
+    "others": "{n} andere",
+    "sum": "{n} diensten, {h}u",
+    "sumOne": "1 dienst, {h}u",
+    "noShifts": "Geen diensten",
+    "placeOne": "Tik om er een te plaatsen.",
+    "open": "Open Slate om bij te werken",
+    "done": "gedaan",
+    "lede": "Je diensten en uren op het beginscherm, zonder Slate te openen.",
+    "howIos": "Houd het beginscherm ingedrukt, tik op Wijzig, dan op Voeg widget toe en zoek Slate. Volgende dienst en Uren passen ook op het toegangsscherm.",
+    "howAndroid": "Houd een lege plek op het startscherm ingedrukt, tik op Widgets en zoek Slate.",
+    "add": "{name} toevoegen",
+    "failed": "Je startscherm heeft de widget niet toegevoegd.",
+    "names": {
+      "next": "Volgende dienst",
+      "today": "Vandaag",
+      "week": "Week",
+      "month": "Maand",
+      "hours": "Uren"
+    },
+    "hints": {
+      "next": "De dienst van nu of de volgende",
+      "today": "De dag van uur tot uur",
+      "week": "Zeven dagen, elk een rij",
+      "month": "De hele maand in kleur",
+      "hours": "De betaalde uren van deze week"
+    }
+  },
   "settings": {
     "title": "Instellingen",
     "theme": "Thema",
@@ -432,7 +465,6 @@ export const nl: Dictionary = {
     "themeDark": "Donker",
     "themeSystem": "Systeem",
     "widgets": "Widgets",
-    "widgetsSoon": "Binnenkort",
     "viewSettings": "Weergaven",
     "accent": "Accentkleur",
     "customColor": "Eigen kleur",

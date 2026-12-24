@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WindowBackgroundPlugin.class);
         registerPlugin(ApkInstallerPlugin.class);
         registerPlugin(AppIconPlugin.class);
+        registerPlugin(WidgetsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

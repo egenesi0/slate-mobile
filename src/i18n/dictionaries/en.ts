@@ -425,6 +425,39 @@ export const en: Dictionary = {
     "title": "Shifts",
     "inMonth": "In {month}"
   },
+  "widgets": {
+    "until": "Until {time}",
+    "days": "{n} days",
+    "more": "{n} more",
+    "paidWeek": "Paid hours this week",
+    "paidWeekShort": "Paid this week",
+    "others": "{n} others",
+    "sum": "{n} shifts, {h}h",
+    "sumOne": "1 shift, {h}h",
+    "noShifts": "No shifts",
+    "placeOne": "Tap to place one.",
+    "open": "Open Slate to update",
+    "done": "done",
+    "lede": "Your shifts and hours on the home screen, without opening Slate.",
+    "howIos": "Touch and hold the Home Screen, tap Edit, then Add Widget, and search for Slate. Next shift and Hours also fit on the Lock Screen.",
+    "howAndroid": "Touch and hold an empty spot on the home screen, tap Widgets, then find Slate.",
+    "add": "Add {name}",
+    "failed": "Your home screen did not add the widget.",
+    "names": {
+      "next": "Next shift",
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "hours": "Hours"
+    },
+    "hints": {
+      "next": "What you are on now, or what comes next",
+      "today": "The day hour by hour",
+      "week": "Seven days, one row each",
+      "month": "The whole month in colour",
+      "hours": "Paid hours this week"
+    }
+  },
   "settings": {
     "title": "Settings",
     "theme": "Theme",
@@ -432,7 +465,6 @@ export const en: Dictionary = {
     "themeDark": "Dark",
     "themeSystem": "System",
     "widgets": "Widgets",
-    "widgetsSoon": "Coming soon",
     "viewSettings": "Views",
     "accent": "Accent colour",
     "customColor": "Custom colour",

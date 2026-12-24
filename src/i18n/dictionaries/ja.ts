@@ -425,6 +425,39 @@ export const ja: Dictionary = {
     "title": "シフト",
     "inMonth": "{month}"
   },
+  "widgets": {
+    "until": "{time}まで",
+    "days": "{n}日間",
+    "more": "他{n}件",
+    "paidWeek": "今週の勤務時間",
+    "paidWeekShort": "今週の時間",
+    "others": "他{n}件",
+    "sum": "{n}シフト、{h}h",
+    "sumOne": "1シフト、{h}h",
+    "noShifts": "シフトなし",
+    "placeOne": "タップして追加",
+    "open": "Slateを開いて更新",
+    "done": "完了",
+    "lede": "Slateを開かずに、ホーム画面でシフトと時間を確認できます。",
+    "howIos": "ホーム画面を長押しして「編集」、「ウィジェットを追加」をタップし、Slateを検索します。「次のシフト」と「時間」はロック画面にも置けます。",
+    "howAndroid": "ホーム画面の空いている場所を長押しして「ウィジェット」をタップし、Slateを探します。",
+    "add": "{name}を追加",
+    "failed": "ホーム画面にウィジェットを追加できませんでした。",
+    "names": {
+      "next": "次のシフト",
+      "today": "今日",
+      "week": "週",
+      "month": "月",
+      "hours": "時間"
+    },
+    "hints": {
+      "next": "今のシフト、または次のシフト",
+      "today": "1日を時間ごとに",
+      "week": "7日間を1行ずつ",
+      "month": "1か月を色で表示",
+      "hours": "今週の勤務時間"
+    }
+  },
   "settings": {
     "title": "設定",
     "theme": "テーマ",
@@ -432,7 +465,6 @@ export const ja: Dictionary = {
     "themeDark": "ダーク",
     "themeSystem": "システム",
     "widgets": "ウィジェット",
-    "widgetsSoon": "近日公開",
     "viewSettings": "表示",
     "accent": "アクセントカラー",
     "customColor": "カスタムカラー",

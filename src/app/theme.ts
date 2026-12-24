@@ -76,6 +76,12 @@ export function lightVariant(hex: string): string {
   return '#333333';
 }
 
+/** The accent on the dark and on the light theme. */
+export function accentPair(accent: string): { dark: string; light: string } {
+  const dark = accent.toUpperCase();
+  return { dark, light: ACCENT_OPTIONS.find((o) => o.value === dark)?.light ?? lightVariant(dark) };
+}
+
 /** Text colour that reads on a fill of this colour. */
 export function ink(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16);

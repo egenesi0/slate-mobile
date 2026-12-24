@@ -425,6 +425,39 @@ export const fr: Dictionary = {
     "title": "Services",
     "inMonth": "En {month}"
   },
+  "widgets": {
+    "until": "Jusqu’à {time}",
+    "days": "{n} jours",
+    "more": "{n} de plus",
+    "paidWeek": "Heures payées cette semaine",
+    "paidWeekShort": "Heures payées",
+    "others": "{n} autres",
+    "sum": "{n} services, {h}h",
+    "sumOne": "1 service, {h}h",
+    "noShifts": "Aucun service",
+    "placeOne": "Touchez pour en placer un.",
+    "open": "Ouvrez Slate pour actualiser",
+    "done": "faites",
+    "lede": "Vos services et vos heures sur l’écran d’accueil, sans ouvrir Slate.",
+    "howIos": "Maintenez le doigt sur l’écran d’accueil, touchez Modifier, puis Ajouter un widget et cherchez Slate. Prochain service et Heures vont aussi sur l’écran verrouillé.",
+    "howAndroid": "Maintenez le doigt sur une zone vide de l’écran d’accueil, touchez Widgets et cherchez Slate.",
+    "add": "Ajouter {name}",
+    "failed": "L’écran d’accueil n’a pas ajouté le widget.",
+    "names": {
+      "next": "Prochain service",
+      "today": "Aujourd’hui",
+      "week": "Semaine",
+      "month": "Mois",
+      "hours": "Heures"
+    },
+    "hints": {
+      "next": "Le service en cours ou le suivant",
+      "today": "La journée heure par heure",
+      "week": "Sept jours, une ligne chacun",
+      "month": "Tout le mois en couleur",
+      "hours": "Les heures payées de la semaine"
+    }
+  },
   "settings": {
     "title": "Réglages",
     "theme": "Thème",
@@ -432,7 +465,6 @@ export const fr: Dictionary = {
     "themeDark": "Sombre",
     "themeSystem": "Système",
     "widgets": "Widgets",
-    "widgetsSoon": "Bientôt",
     "viewSettings": "Vues",
     "accent": "Couleur principale",
     "customColor": "Couleur personnalisée",

@@ -122,6 +122,61 @@ jobs:
           print(f"{len(icons)} alternate icons found")
           PY
 
+      # App Store Connect rejects an extension whose version is not the app's.
+      - name: Check the widgets are in the build
+        run: |
+          app="$RUNNER_TEMP/Slate.xcarchive/Products/Applications/App.app"
+          appex="$app/PlugIns/SlateWidgets.appex"
+          if [ ! -f "$appex/Info.plist" ]; then
+            echo "::error::PlugIns/SlateWidgets.appex is not in the archive"
+            exit 1
+          fi
+          for key in CFBundleVersion CFBundleShortVersionString; do
+            of_app=$(/usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist")
+            of_appex=$(/usr/libexec/PlistBuddy -c "Print :$key" "$appex/Info.plist")
+            if [ "$of_app" != "$of_appex" ]; then
+              echo "::error::$key is $of_app in the app and $of_appex in the widgets"
+              exit 1
+            fi
+            echo "$key: $of_app"
+          done
+
+      # An unsigned archive carries no entitlements, and the export keeps only what the
+      # archived app has. Sign it ad hoc with the real ones, from the inside out: the
+      # frameworks, the widgets, the app. Without the App Group the widgets stay empty.
+      - name: Put the entitlements on the archived app
+        run: |
+          app="$RUNNER_TEMP/Slate.xcarchive/Products/Applications/App.app"
+          appex="$app/PlugIns/SlateWidgets.appex"
+          # The project's entitlements and the two that name the team and the app.
+          entitlements() {
+            cp "$1" "$3"
+            /usr/libexec/PlistBuddy \
+              -c "Add :com.apple.developer.team-identifier string $APPLE_TEAM_ID" \
+              -c "Add :application-identifier string $APPLE_TEAM_ID.$2" "$3"
+            plutil -lint -s "$3"
+          }
+          entitlements ios/App/SlateWidgets/SlateWidgets.entitlements com.egenesio.slate.widgets "$RUNNER_TEMP/SlateWidgets.entitlements"
+          entitlements ios/App/App/App.entitlements com.egenesio.slate "$RUNNER_TEMP/App.entitlements"
+          if [ -d "$app/Frameworks" ]; then
+            for f in "$app"/Frameworks/*; do
+              case "$f" in
+                *.framework|*.dylib) codesign --force --sign - "$f" ;;
+              esac
+            done
+          fi
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/SlateWidgets.entitlements" "$appex"
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/App.entitlements" "$app"
+          codesign --verify --deep "$app"
+          for bundle in "$appex" "$app"; do
+            codesign -d --entitlements - --xml "$bundle" > "$RUNNER_TEMP/signed.plist" 2>/dev/null
+            if ! grep -q 'group.com.egenesio.slate' "$RUNNER_TEMP/signed.plist"; then
+              echo "::error::$(basename "$bundle") has no App Group"
+              exit 1
+            fi
+            echo "$(basename "$bundle"): App Group present"
+          done
+
       - name: Sign, export and upload to TestFlight
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
@@ -146,6 +201,16 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      # Xcode's distribution logs say why an export failed (signing, profiles, the API key).
+      # Only the matching lines are printed, with secrets masked: this repository is public.
+      - name: Show why the export failed
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/distlogs"
+          cp -R "${TMPDIR:-/tmp}"/*.xcdistributionlogs "$RUNNER_TEMP/distlogs/" 2>/dev/null || true
+          find /var/folders -name '*.xcdistributionlogs' -maxdepth 6 -exec cp -R {} "$RUNNER_TEMP/distlogs/" \; 2>/dev/null || true
+          grep -rhiE "error|fail|denied|forbidden|agreement|unauthor" "$RUNNER_TEMP/distlogs" | sort -u | head -80 || true
 
       - name: Summary
         run: |

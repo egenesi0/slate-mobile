@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget names and descriptions, the same as widgets.names and widgets.hints in src/i18n/dictionaries. -->
+    <string name="widget_next">次のシフト</string>
+    <string name="widget_next_hint">今のシフト、または次のシフト</string>
+    <string name="widget_today">今日</string>
+    <string name="widget_today_hint">1日を時間ごとに</string>
+    <string name="widget_week">週</string>
+    <string name="widget_week_hint">7日間を1行ずつ</string>
+    <string name="widget_month">月</string>
+    <string name="widget_month_hint">1か月を色で表示</string>
+    <string name="widget_hours">時間</string>
+    <string name="widget_hours_hint">今週の勤務時間</string>
+    <string name="widget_open">Slateを開く</string>
+    <!-- The same in every language. -->
+    <string name="app_name">Slate</string>
+    <string name="title_activity_main">Slate</string>
+    <string name="package_name">com.egenesio.slate</string>
+    <string name="custom_url_scheme">com.egenesio.slate</string>
+</resources>
