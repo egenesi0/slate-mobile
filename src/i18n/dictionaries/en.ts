@@ -32,6 +32,10 @@ export const en: Dictionary = {
     "altro": "Other"
   },
   "colors": {
+    "green": "Green",
+    "blue": "Blue",
+    "orange": "Orange",
+    "grey": "Grey",
     "apricot": "Apricot",
     "sand": "Sand",
     "dune": "Dune",
@@ -56,12 +60,15 @@ export const en: Dictionary = {
     "agenda": "Agenda"
   },
   "nav": {
+    "menu": "Main menu",
     "summary": "Summary",
     "calendar": "Calendar",
     "shifts": "Shifts",
     "settings": "Settings"
   },
   "summary": {
+    "hours": "hours",
+    "workedPlanned": "Worked and planned, {range}",
     "title": "Summary",
     "close": "Close summary",
     "thisWeek": "This week",
@@ -70,41 +77,55 @@ export const en: Dictionary = {
     "total": "Total"
   },
   "calendar": {
+    "blocks": "Blocks",
+    "now": "Now",
+    "untilLeft": "Until {time}, {left} left",
+    "startsIn": "Starts in {left}",
+    "finished": "Finished",
+    "tomorrow": "Tomorrow",
+    "inDays": "In {n} days",
+    "noShift": "No shift",
+    "dayOff": "Day off",
+    "nextShift": "Next: {title}, {day} at {time}",
+    "range": "{start} to {end}",
+    "paid": "{hours} paid",
+    "toTime": "to {time}",
+    "phoneEvent": "Phone event",
+    "nothingPlanned": "Nothing planned",
+    "nothingHint": "Add one of your shifts, or a block for study, work or class.",
+    "addToDay": "Add to this day",
+    "fromToday": "From today, {date}",
+    "hoursShort": "h",
     "previous": "Previous",
     "next": "Next",
     "view": "View",
     "today": "Today",
     "addAt": "Add at {time}",
-    "openDate": "Open {date}",
     "openDay": "Open day",
     "more": "+{count} more",
     "emptyDay": "No shifts or blocks on this day.",
-    "emptyMonth": "No blocks or shifts this month. Tap a day to add one.",
     "recurring": "recurring",
     "allDay": "All day",
     "shiftLabel": "Shift {title}",
     "deviceEvent": "Calendar event",
-    "emptyWeekTitle": "A free week",
-    "emptyWeekHint": "Tap an hour on the grid, or the +, to add a block or a shift.",
     "add": "Add a block or a shift",
     "daysCount": "{count} days",
-    "emptyWeekTitleBefore": "A free",
-    "emptyWeekTitleAccent": "week.",
     "newEvent": "New block",
-    "emptyWeekLede": "No blocks this week. Tap an empty hour to add one.",
     "createShift": "Create a shift",
-    "dontShowAgain": "Don't show anymore",
     "weekTag": "Week {n}, {range}"
   },
   "create": {
-    "whatToAdd": "What do you want to add?",
-    "addShift": "Add a shift",
     "eventHint": "Study, work, class or other",
-    "shiftHint": "Put one of your shifts on this day",
-    "noShifts": "You haven't created any shifts yet. Create one to put it on this day.",
-    "newShift": "New shift"
+    "newShift": "New shift",
+    "shiftHint": "Save it once, place it any day",
+    "onThisDay": "On this day",
+    "emptyTitle": "No shifts yet",
+    "emptyHint": "Save one and it will be a tap away on any day.",
+    "placeRotation": "Place a rotation",
+    "rotationHint": "A repeating pattern of shifts"
   },
   "blockModal": {
+    "keep": "Keep it",
     "editTitle": "Edit block",
     "newTitle": "New block",
     "title": "Title",
@@ -119,7 +140,6 @@ export const en: Dictionary = {
     "repeatEnd": "Ends",
     "never": "Never",
     "until": "On date",
-    "repeatEndDate": "Repeat end date",
     "deleteWhat": "What do you want to delete?",
     "deleteCurrent": "Only this block",
     "deleteFollowing": "This and following blocks",
@@ -143,11 +163,13 @@ export const en: Dictionary = {
     "overnight": "The shift ends the following day.",
     "appliesEverywhere": "Changes apply to every day this shift is on.",
     "removeFrom": "Remove from {day}",
-    "thisDay": "this day",
     "confirmDelete": "Delete the shift “{title}”? It will be taken off every day it's on, and this can't be undone.",
     "deleteShift": "Delete shift"
   },
   "breaks": {
+    "paid": "Paid time",
+    "less": "Less",
+    "more": "More",
     "label": "Unpaid break",
     "hint": "Minutes not counted as hours worked or paid.",
     "withBreak": "{minutes} min break",
@@ -155,6 +177,9 @@ export const en: Dictionary = {
     "excluded": "Breaks not counted: {minutes}"
   },
   "rotation": {
+    "place": "Place {n} shifts",
+    "placeOne": "Place 1 shift",
+    "worked": "{n} days, {worked} worked",
     "pattern": "Day pattern",
     "section": "Rotations",
     "intro": "A rotation repeats a pattern of shifts, like two mornings, two nights, four off.",
@@ -248,12 +273,11 @@ export const en: Dictionary = {
     "flexible": "Flexible",
     "detailedTitle": "Shifts in the detailed month view",
     "compactTitle": "Shifts in the compact month view",
-    "detailedCompact": "Compact",
-    "detailedFull": "Full",
-    "compactDot": "Dot",
-    "compactLine": "Line",
-    "detailedHint": "Compact shows the title and hours. Full colours the whole day with the shift’s colour and shows its icon; the day’s events are hidden.",
-    "compactHint": "Dot shows a small square per shift. Line draws a thick bar in the shift’s colour at the bottom of the day.",
+    "monthHint": "Compact colours each day. Detailed writes what is on it.",
+    "detailedShort": "Short name",
+    "detailedName": "Full name",
+    "compactFill": "Fill the day",
+    "compactMark": "Dot",
   },
   "settingsPages": {
     "appearance": {"title": "Appearance", "short": "Theme, colour, icon and views", "lede": "Theme, accent colour, the app icon and the views Slate shows. Stored on this device."},
@@ -292,6 +316,7 @@ export const en: Dictionary = {
     "donateBody": "Slate is free and has no ads. If it helps, you can buy the developer a coffee on Ko-fi."
   },
   "appIcon": {
+    "follows": "Follows the accent colour",
     "label": "App icon",
     "hint": "Changes the home-screen icon. Your data is not affected.",
     "warnTitle": "Change the app icon?",
@@ -310,7 +335,6 @@ export const en: Dictionary = {
     "change": "Change",
     "addReport": "Add report",
     "reports": "Reports",
-    "noReports": "Add a report to see its numbers here.",
     "pickReport": "Add a report",
     "reportHours": "Hours per shift",
     "reportHoursHint": "Paid hours for each shift",
@@ -392,18 +416,14 @@ export const en: Dictionary = {
     "dontShow": "Don’t show this again"
   },
   "shiftsView": {
-    "intro": "Create your shifts here, then put them on days from the calendar.",
+    "paidHours": "Paid hours",
+    "emptyHint": "Save a shift once, then put it on any day with one tap.",
     "loadError": "Couldn't load or save shifts: {error}",
     "empty": "You don't have any shifts yet.",
     "createFirst": "Create your first shift",
     "nextDay": "(next day)",
     "title": "Shifts",
-    "tag": "Shifts · {count} saved",
-    "titleBefore": "Your",
-    "titleAccent": "shifts.",
-    "inMonth": "In {month}",
-    "hours": "Shift hours (month)",
-    "howToPlace": "To place a shift, tap an empty hour in the calendar and choose “Shift”."
+    "inMonth": "In {month}"
   },
   "settings": {
     "title": "Settings",
@@ -411,14 +431,11 @@ export const en: Dictionary = {
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "System",
-    "oled": "OLED black",
-    "oledHint": "Pure black background in the dark theme.",
     "widgets": "Widgets",
     "widgetsSoon": "Coming soon",
-    "viewSettings": "View settings",
+    "viewSettings": "Views",
     "accent": "Accent colour",
     "customColor": "Custom colour",
-    "accentHint": "Used for buttons, selections and today across the app, on this device.",
     "defaultView": "Default view",
     "monthStyle": "Month view",
     "monthCompact": "Compact",
@@ -453,7 +470,7 @@ export const en: Dictionary = {
     "legalTerms": "Terms of service",
     "legalPrivacy": "Privacy policy",
     "legalWebsite": "Website",
-    "fonts": "Fonts: Syne and DM Mono (SIL Open Font License)",
+    "fonts": "Font: Syne (SIL Open Font License)",
     "loadProblem": "Your saved data could not be read. A copy was kept and the app started afresh.",
     "tag": "On this device",
     "backup": "Backup",
@@ -472,55 +489,20 @@ export const en: Dictionary = {
     "open": "Open in Calendar"
   },
   "settingsGroups": {
-    "permissions": "Permissions",
-    "work": "Work",
     "data": "Data"
   },
   "onboarding": {
-    "tag": "Welcome",
-    "titleBefore": "Your week,",
-    "titleAccent": "in blocks.",
-    "lede": "Lay out study, work and classes on a visual grid. Everything stays on this phone: no account, no cloud.",
-    "points": [
-      {
-        "name": "Your calendars, alongside",
-        "text": "Your phone’s events appear hatched between your blocks."
-      },
-      {
-        "name": "Copy your blocks, if you like",
-        "text": "Slate can write them into a “Slate” calendar."
-      },
-      {
-        "name": "It all stays here",
-        "text": "No account. Your data stays on the phone."
-      }
-    ],
-    "start": "Get started",
-    "calTag": "Calendars",
-    "calTitleBefore": "Your plans,",
-    "calTitleAccent": "together.",
-    "calLede": "Slate can show the events from your phone’s calendars next to your blocks, and copy your blocks into a calendar. Your phone will ask for permission; you can change your mind any time in Settings.",
-    "connect": "Connect your calendar",
+    "skip": "Skip",
+    "continue": "Continue",
     "notNow": "Not now",
-    "step": "First launch",
-    "flow": {
-      "skip": "Skip",
-      "continue": "Continue",
-      "w1Title": "Your week,",
-      "w1Accent": "in blocks.",
-      "w1Lede": "Study, work and classes on one timeline. Your data stays on this phone.",
-      "w1a": "Blocks and shifts on one day",
-      "w1b": "A reminder before each block",
-      "w1c": "Nothing is sent to a server",
-      "n1Title": "A nudge before",
-      "n1Accent": "each block.",
-      "n1Lede": "Slate can remind you a few minutes before a study block, shift or class. Reminders are scheduled on this phone and never sent from a server.",
-      "allowNotif": "Allow notifications",
-      "c1Title": "Your other",
-      "c1Accent": "calendars, too.",
-      "c1Lede": "Slate can show events from the calendars on this phone next to your blocks, and copy your blocks into a calendar called Slate. Nothing is uploaded.",
-      "allowCal": "Allow calendar access"
-    }
+    "welcome": "Your shifts and your week on one board. No account: everything stays on this phone.",
+    "notifyTitle": "A nudge before",
+    "notify": "Slate can remind you before each shift and block. Reminders are set on this phone, never sent from a server.",
+    "allowNotifications": "Allow notifications",
+    "calendarTitle": "All your plans",
+    "calendar": "See the events from this phone’s calendars next to your shifts. Nothing is uploaded.",
+    "allowCalendar": "Allow calendar access",
+    "art": {"soon": "{title} in 30 minutes", "yourShift": "Your shift", "yourBlock": "Your block", "phoneEvent": "From your phone calendar", "block": "Statistics", "event": "Dinner"}
   },
   "calendarSync": {
     "title": "Phone calendars",
@@ -536,7 +518,6 @@ export const en: Dictionary = {
     "statusDenied": "Denied",
     "deniedHint": "Calendar access was denied. To turn it on, open your phone’s Settings, choose Slate and allow calendar access.",
     "writeOnlyHint": "With add-only access Slate can put your blocks in a calendar but cannot read events. To see them in Slate, allow full access in your phone’s Settings.",
-    "showEvents": "Show events in Slate",
     "visible": "Calendars shown",
     "noCalendars": "No calendars found on this phone.",
     "readOnly": "Read-only",
@@ -562,8 +543,6 @@ export const en: Dictionary = {
     "countOf": "{n} of {total}",
     "footer": "Nothing leaves the phone: Slate only reads and writes this device’s calendars.",
     "onPhone": "On this phone",
-    "pickerBefore": "What to",
-    "pickerAccent": "show.",
     "pickerLede": "Events from these calendars appear next to your blocks, hatched. Edit them in the Calendar app.",
     "slateHidden": "Where your blocks go, hidden here so they don’t show twice",
     "pickerTitle": "Calendars to show"

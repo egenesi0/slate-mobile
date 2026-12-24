@@ -32,6 +32,10 @@ export const es: Dictionary = {
     "altro": "Otro"
   },
   "colors": {
+    "green": "Verde",
+    "blue": "Azul",
+    "orange": "Naranja",
+    "grey": "Gris",
     "apricot": "Albaricoque",
     "sand": "Arena",
     "dune": "Duna",
@@ -56,12 +60,15 @@ export const es: Dictionary = {
     "agenda": "Agenda"
   },
   "nav": {
+    "menu": "Menú principal",
     "summary": "Resumen",
     "calendar": "Calendario",
     "shifts": "Turnos",
     "settings": "Ajustes"
   },
   "summary": {
+    "hours": "horas",
+    "workedPlanned": "Trabajadas y previstas, {range}",
     "title": "Resumen",
     "close": "Cerrar resumen",
     "thisWeek": "Esta semana",
@@ -70,41 +77,55 @@ export const es: Dictionary = {
     "total": "Total"
   },
   "calendar": {
+    "blocks": "Bloques",
+    "now": "Ahora",
+    "untilLeft": "Hasta las {time}, quedan {left}",
+    "startsIn": "Empieza en {left}",
+    "finished": "Terminado",
+    "tomorrow": "Mañana",
+    "inDays": "En {n} días",
+    "noShift": "Sin turno",
+    "dayOff": "Día libre",
+    "nextShift": "Próximo: {title}, {day} a las {time}",
+    "range": "{start} – {end}",
+    "paid": "{hours} pagadas",
+    "toTime": "hasta las {time}",
+    "phoneEvent": "Evento del teléfono",
+    "nothingPlanned": "Nada previsto",
+    "nothingHint": "Añade uno de tus turnos o un bloque de estudio, trabajo o clase.",
+    "addToDay": "Añadir a este día",
+    "fromToday": "Desde hoy, {date}",
+    "hoursShort": "h",
     "previous": "Anterior",
     "next": "Siguiente",
     "view": "Vista",
     "today": "Hoy",
     "addAt": "Añadir a las {time}",
-    "openDate": "Abrir {date}",
     "openDay": "Abrir día",
     "more": "+{count} más",
     "emptyDay": "No hay turnos ni bloques este día.",
-    "emptyMonth": "No hay bloques ni turnos este mes. Toca un día para añadir uno.",
     "recurring": "periódico",
     "allDay": "Todo el día",
     "shiftLabel": "Turno {title}",
     "deviceEvent": "Evento del calendario",
-    "emptyWeekTitle": "Semana libre",
-    "emptyWeekHint": "Toca una hora en la cuadrícula, o el +, para añadir un bloque o un turno.",
     "add": "Añadir bloque o turno",
     "daysCount": "{count} días",
-    "emptyWeekTitleBefore": "Semana",
-    "emptyWeekTitleAccent": "libre.",
     "newEvent": "Nuevo bloque",
-    "emptyWeekLede": "No hay bloques esta semana. Toca una hora vacía para añadir uno.",
     "createShift": "Crear un turno",
-    "dontShowAgain": "No mostrar más",
     "weekTag": "Semana {n}, {range}"
   },
   "create": {
-    "whatToAdd": "¿Qué quieres añadir?",
-    "addShift": "Añadir un turno",
     "eventHint": "Estudio, trabajo, clase u otro",
-    "shiftHint": "Pon uno de tus turnos en este día",
-    "noShifts": "Todavía no has creado ningún turno. Crea uno para ponerlo en este día.",
-    "newShift": "Nuevo turno"
+    "newShift": "Nuevo turno",
+    "shiftHint": "Guárdalo una vez, ponlo cualquier día",
+    "onThisDay": "En este día",
+    "emptyTitle": "Aún no hay turnos",
+    "emptyHint": "Guarda uno y lo tendrás a un toque en cualquier día.",
+    "placeRotation": "Poner una rotación",
+    "rotationHint": "Un patrón de turnos que se repite"
   },
   "blockModal": {
+    "keep": "No eliminar",
     "editTitle": "Editar bloque",
     "newTitle": "Nuevo bloque",
     "title": "Título",
@@ -119,7 +140,6 @@ export const es: Dictionary = {
     "repeatEnd": "Fin de la repetición",
     "never": "Nunca",
     "until": "Hasta el",
-    "repeatEndDate": "Fecha de fin de la repetición",
     "deleteWhat": "¿Qué quieres eliminar?",
     "deleteCurrent": "Solo este bloque",
     "deleteFollowing": "Este y los siguientes",
@@ -143,11 +163,13 @@ export const es: Dictionary = {
     "overnight": "El turno termina al día siguiente.",
     "appliesEverywhere": "Los cambios se aplican a todos los días en los que está este turno.",
     "removeFrom": "Quitar de {day}",
-    "thisDay": "este día",
     "confirmDelete": "¿Eliminar el turno “{title}”? Se quitará de todos los días en los que está y no se puede deshacer.",
     "deleteShift": "Eliminar turno"
   },
   "breaks": {
+    "paid": "Tiempo pagado",
+    "less": "Menos",
+    "more": "Más",
     "label": "Pausa no pagada",
     "hint": "Minutos que no cuentan como horas trabajadas ni como pago.",
     "withBreak": "pausa de {minutes} min",
@@ -155,6 +177,9 @@ export const es: Dictionary = {
     "excluded": "Pausas no contadas: {minutes}"
   },
   "rotation": {
+    "place": "Poner {n} turnos",
+    "placeOne": "Poner 1 turno",
+    "worked": "{n} días, {worked} de trabajo",
     "pattern": "Patrón de días",
     "section": "Rotaciones",
     "intro": "Una rotación repite un patrón de turnos, por ejemplo dos mañanas, dos noches, cuatro libres.",
@@ -248,12 +273,11 @@ export const es: Dictionary = {
     "flexible": "Flexible",
     "detailedTitle": "Turnos en la vista mensual detallada",
     "compactTitle": "Turnos en la vista mensual compacta",
-    "detailedCompact": "Compacta",
-    "detailedFull": "Completa",
-    "compactDot": "Punto",
-    "compactLine": "Línea",
-    "detailedHint": "Compacta muestra el título y las horas. Completa colorea todo el día con el color del turno y muestra su icono; los eventos del día se ocultan.",
-    "compactHint": "Punto muestra un cuadrado pequeño por turno. Línea dibuja una barra gruesa del color del turno en la parte inferior del día.",
+    "monthHint": "Compacta colorea cada día. Detallada escribe lo que hay.",
+    "detailedShort": "Nombre corto",
+    "detailedName": "Nombre completo",
+    "compactFill": "Día en color",
+    "compactMark": "Punto",
   },
   "settingsPages": {
     "appearance": {"title": "Apariencia", "short": "Tema, color, icono y vistas", "lede": "Tema, color de acento, icono y vistas de Slate. Se guarda en este dispositivo."},
@@ -292,6 +316,7 @@ export const es: Dictionary = {
     "donateBody": "Slate es gratis y no tiene anuncios. Si te ayuda, puedes invitar al desarrollador a un café en Ko-fi."
   },
   "appIcon": {
+    "follows": "Sigue el color de acento",
     "label": "Icono de la app",
     "hint": "Cambia el icono de la pantalla de inicio. Tus datos no cambian.",
     "warnTitle": "¿Cambiar el icono de la app?",
@@ -310,7 +335,6 @@ export const es: Dictionary = {
     "change": "Cambiar",
     "addReport": "Añadir informe",
     "reports": "Informes",
-    "noReports": "Añade un informe para ver sus números aquí.",
     "pickReport": "Añadir informe",
     "reportHours": "Horas por turno",
     "reportHoursHint": "Horas pagadas de cada turno",
@@ -392,18 +416,14 @@ export const es: Dictionary = {
     "dontShow": "No volver a mostrar"
   },
   "shiftsView": {
-    "intro": "Crea aquí tus turnos y luego ponlos en los días desde el calendario.",
+    "paidHours": "Horas pagadas",
+    "emptyHint": "Guarda un turno una vez y ponlo en cualquier día con un toque.",
     "loadError": "No se han podido cargar o guardar los turnos: {error}",
     "empty": "Todavía no tienes ningún turno.",
     "createFirst": "Crea el primer turno",
     "nextDay": "(día siguiente)",
     "title": "Turnos",
-    "tag": "Turnos · {count} guardados",
-    "titleBefore": "Tus",
-    "titleAccent": "turnos.",
-    "inMonth": "En {month}",
-    "hours": "Horas de turno (mes)",
-    "howToPlace": "Para colocar un turno, toca una hora vacía en el calendario y elige «Turno»."
+    "inMonth": "En {month}"
   },
   "settings": {
     "title": "Ajustes",
@@ -411,14 +431,11 @@ export const es: Dictionary = {
     "themeLight": "Claro",
     "themeDark": "Oscuro",
     "themeSystem": "Sistema",
-    "oled": "Negro OLED",
-    "oledHint": "Fondo negro puro en el tema oscuro.",
     "widgets": "Widgets",
     "widgetsSoon": "Próximamente",
-    "viewSettings": "Ajustes de vista",
+    "viewSettings": "Vistas",
     "accent": "Color principal",
     "customColor": "Color personalizado",
-    "accentHint": "Se usa en botones, selecciones y el día de hoy en toda la app, en este dispositivo.",
     "defaultView": "Vista predeterminada",
     "monthStyle": "Vista del mes",
     "monthCompact": "Compacta",
@@ -453,7 +470,7 @@ export const es: Dictionary = {
     "legalTerms": "Términos del servicio",
     "legalPrivacy": "Política de privacidad",
     "legalWebsite": "Sitio web",
-    "fonts": "Tipografías: Syne y DM Mono (SIL Open Font License)",
+    "fonts": "Tipografía: Syne (SIL Open Font License)",
     "loadProblem": "No se pudieron leer los datos guardados. Se conservó una copia y la app empezó de cero.",
     "tag": "En este dispositivo",
     "backup": "Copia de seguridad",
@@ -472,55 +489,20 @@ export const es: Dictionary = {
     "open": "Abrir en Calendario"
   },
   "settingsGroups": {
-    "permissions": "Permisos",
-    "work": "Trabajo",
     "data": "Datos"
   },
   "onboarding": {
-    "tag": "Bienvenida",
-    "titleBefore": "Tu semana,",
-    "titleAccent": "en bloques.",
-    "lede": "Organiza estudio, trabajo y clases en una cuadrícula visual. Todo se queda en este teléfono: sin cuenta, sin nube.",
-    "points": [
-      {
-        "name": "Tus calendarios, al lado",
-        "text": "Los eventos del teléfono aparecen rayados entre los bloques."
-      },
-      {
-        "name": "Copia los bloques, si quieres",
-        "text": "Slate puede escribirlos en un calendario «Slate»."
-      },
-      {
-        "name": "Todo se queda aquí",
-        "text": "Sin cuenta. Los datos se quedan en el teléfono."
-      }
-    ],
-    "start": "Empezar",
-    "calTag": "Calendarios",
-    "calTitleBefore": "Tus planes,",
-    "calTitleAccent": "juntos.",
-    "calLede": "Slate puede mostrar los eventos de los calendarios del teléfono junto a tus bloques y copiar tus bloques en un calendario. El teléfono te pedirá permiso; puedes cambiarlo cuando quieras en Ajustes.",
-    "connect": "Conectar el calendario",
+    "skip": "Omitir",
+    "continue": "Continuar",
     "notNow": "Ahora no",
-    "step": "Primer inicio",
-    "flow": {
-      "skip": "Omitir",
-      "continue": "Continuar",
-      "w1Title": "Tu semana,",
-      "w1Accent": "en bloques.",
-      "w1Lede": "Estudio, trabajo y clases en una sola línea de tiempo. Tus datos se quedan en este teléfono.",
-      "w1a": "Bloques y turnos en un mismo día",
-      "w1b": "Un recordatorio antes de cada bloque",
-      "w1c": "Nada se envía a un servidor",
-      "n1Title": "Un aviso antes",
-      "n1Accent": "de cada bloque.",
-      "n1Lede": "Slate puede recordarte unos minutos antes un bloque de estudio, un turno o una clase. Los recordatorios se programan en este teléfono y nunca se envían desde un servidor.",
-      "allowNotif": "Permitir notificaciones",
-      "c1Title": "Tus otros",
-      "c1Accent": "calendarios, también.",
-      "c1Lede": "Slate puede mostrar eventos de los calendarios de este teléfono junto a tus bloques, y copiar tus bloques en un calendario llamado Slate. No se sube nada.",
-      "allowCal": "Permitir acceso al calendario"
-    }
+    "welcome": "Tus turnos y tu semana en una sola vista. Sin cuenta: todo se queda en este teléfono.",
+    "notifyTitle": "Un aviso antes",
+    "notify": "Slate puede avisarte antes de cada turno y bloque. Los recordatorios se programan en este teléfono, nunca desde un servidor.",
+    "allowNotifications": "Permitir notificaciones",
+    "calendarTitle": "Todos tus planes",
+    "calendar": "Mira los eventos de los calendarios de este teléfono junto a tus turnos. No se sube nada.",
+    "allowCalendar": "Permitir acceso al calendario",
+    "art": {"soon": "{title} en 30 minutos", "yourShift": "Tu turno", "yourBlock": "Tu bloque", "phoneEvent": "Del calendario del teléfono", "block": "Estadística", "event": "Cena"}
   },
   "calendarSync": {
     "title": "Calendarios del teléfono",
@@ -536,7 +518,6 @@ export const es: Dictionary = {
     "statusDenied": "Denegado",
     "deniedHint": "Se denegó el acceso a los calendarios. Para activarlo, abre Ajustes del teléfono, elige Slate y permite el acceso a los calendarios.",
     "writeOnlyHint": "Con acceso solo para añadir, Slate puede poner tus bloques en un calendario pero no leer eventos. Para verlos en Slate, permite el acceso completo en los Ajustes del teléfono.",
-    "showEvents": "Mostrar eventos en Slate",
     "visible": "Calendarios mostrados",
     "noCalendars": "No se encontraron calendarios en este teléfono.",
     "readOnly": "Solo lectura",
@@ -562,8 +543,6 @@ export const es: Dictionary = {
     "countOf": "{n} de {total}",
     "footer": "Nada sale del teléfono: Slate solo lee y escribe los calendarios de este dispositivo.",
     "onPhone": "En el teléfono",
-    "pickerBefore": "Qué",
-    "pickerAccent": "mostrar.",
     "pickerLede": "Los eventos de estos calendarios aparecen junto a tus bloques, rayados. Se editan en la app Calendario.",
     "slateHidden": "Destino de los bloques, oculto aquí para no verlos dos veces",
     "pickerTitle": "Calendarios que mostrar"

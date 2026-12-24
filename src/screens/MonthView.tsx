@@ -1,169 +1,153 @@
-// Month view, in one of two styles (Settings → Month view):
-// - compact: small squares per day; tapping a day selects it and lists what
-//   is on it under the grid; tapping it again opens the day view.
-// - detailed: the web app's month, cells with a chip per item. When a cell
-//   can't fit everything, shifts come first, then blocks, then device events,
-//   and the last line says how many more there are. Tapping opens the day sheet.
+// The month, in one of two styles (Settings › Views):
+// - compact: a board of days, each filled with its shift's colour. A filled dot
+//   is a block, a ring is a phone event. Tapping a day lists it underneath;
+//   tapping it again opens the day.
+// - detailed: every day names what is on it. Tapping opens the day's sheet.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { isSameDay, isSameMonth, startOfMonth } from 'date-fns';
-import type { DeviceEvent } from '../lib/types';
+import { useMemo } from 'react';
+import { isSameDay, isSameMonth } from 'date-fns';
+import type { DeviceEvent, Shift } from '../lib/types';
 import type { DayContent } from '../lib/days';
 import { useSettings } from '../app/store';
 import { SHIFT_ICON_NAME, textOn } from '../lib/shiftIcons';
 import { useI18n } from '../i18n/I18n';
 import { capitalize, formatDate, weekdayNames } from '../i18n/format';
-import type { CalendarActions } from './CalendarScreen';
-import { DayList, dayItems, type DayItem } from './DayList';
 import { Icon } from '../ui/icons';
+import { ShiftTile } from '../ui/page';
+import type { CalendarActions } from './CalendarScreen';
+import { DayList, dayItems, dayLabel } from './DayList';
 
-export function MonthView({ anchor, contents, deviceEvents, today, actions }: {
+interface Props {
   anchor: Date;
   contents: DayContent[];
   deviceEvents: DeviceEvent[];
-  today: Date;
+  now: Date;
   actions: CalendarActions;
-}) {
+  selected: Date;
+  onSelect: (d: Date) => void;
+}
+
+export function MonthView(props: Props) {
   const { monthStyle } = useSettings();
+  return monthStyle === 'detailed' ? <DetailedMonth {...props} /> : <CompactMonth {...props} />;
+}
+
+function WeekdayRow({ now, anchor }: { now: Date; anchor: Date }) {
   const { locale } = useI18n();
-  const labels = useMemo(() => weekdayNames(locale).map((n) => n.slice(0, monthStyle === 'detailed' ? 3 : 1)), [locale, monthStyle]);
-  return monthStyle === 'detailed' ? (
-    <DetailedMonth anchor={anchor} contents={contents} deviceEvents={deviceEvents} today={today} actions={actions} labels={labels} />
-  ) : (
-    <CompactMonth anchor={anchor} contents={contents} deviceEvents={deviceEvents} today={today} actions={actions} labels={labels} />
+  const labels = weekdayNames(locale);
+  const today = isSameMonth(now, anchor) ? (now.getDay() + 6) % 7 : -1;
+  return (
+    <>
+      {labels.map((l, i) => (
+        <span key={i} className={`mwd${i === today ? ' today' : ''}`} aria-hidden="true">
+          {l.slice(0, 1).toUpperCase()}
+        </span>
+      ))}
+    </>
   );
 }
 
-type Props = {
-  anchor: Date;
-  contents: DayContent[];
-  deviceEvents: DeviceEvent[];
-  today: Date;
-  actions: CalendarActions;
-  labels: string[];
-};
-
-function CompactMonth({ anchor, contents, deviceEvents, today, actions, labels }: Props) {
+function CompactMonth({ anchor, contents, deviceEvents, now, actions, selected, onSelect }: Props) {
   const { t, locale } = useI18n();
-  const { monthCompactShift } = useSettings();
-  const line = monthCompactShift === 'line';
-  const [selected, setSelected] = useState(() => (isSameMonth(today, anchor) ? today : startOfMonth(anchor)));
+  const filled = useSettings().monthCompactShift === 'fill';
   const selectedDay = contents.find((c) => isSameDay(c.date, selected));
-  const items = dayItems(t, selected, selectedDay, deviceEvents, actions);
+
+  // How many of each shift the month has, for the legend.
+  const counts = useMemo(() => {
+    const m = new Map<string, { shift: Shift; n: number }>();
+    for (const c of contents) {
+      if (!isSameMonth(c.date, anchor)) continue;
+      for (const s of c.shifts) {
+        if (s.continued) continue;
+        const e = m.get(s.placed.shift.id) ?? { shift: s.placed.shift, n: 0 };
+        e.n++;
+        m.set(s.placed.shift.id, e);
+      }
+    }
+    return [...m.values()].sort((a, b) => b.n - a.n);
+  }, [contents, anchor]);
 
   return (
-    <div className="month">
-      <div className="mwd">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
-      <div className="mgrid">
-        {contents.map((c) => {
-          // Line: shifts are bars at the bottom of the cell, so only events are squares.
-          const squares = dayItems(t, c.date, c, deviceEvents, actions, true)
-            .filter((it) => !it.k.endsWith('+') && !(line && it.kind === 'shift'))
-            .slice(0, 3);
-          const bars = line ? c.shifts.filter((s) => !s.continued).slice(0, 3) : [];
-          const sel = isSameDay(c.date, selected);
-          return (
-            <button
-              key={c.key}
-              type="button"
-              className={`mcell${line ? ' mcell--line' : ''}${isSameMonth(c.date, anchor) ? '' : ' out'}${isSameDay(c.date, today) ? ' today' : ''}${sel ? ' sel' : ''}`}
-              onClick={() => (sel ? actions.onGoToDay(c.date) : setSelected(c.date))}
-              aria-label={formatDate(locale, c.date, 'fullDay')}
-              aria-pressed={sel}
-            >
-              <span className="n">{c.date.getDate()}</span>
-              <span className="sq">
-                {squares.map((s) => (
-                  <i key={s.k} className={s.kind === 'shift' ? 's' : s.kind === 'device' ? 'd' : ''} style={{ ['--c' as string]: s.color }} />
-                ))}
-              </span>
-              {bars.length > 0 && (
-                <span className="mbars" aria-hidden="true">
-                  {bars.map((b) => (
-                    <i key={b.placed.id} style={{ ['--c' as string]: b.placed.shift.color }} />
-                  ))}
+    <>
+      <div className="card board">
+        <div className="board__grid">
+          <WeekdayRow now={now} anchor={anchor} />
+          {contents.map((c) => {
+            if (!isSameMonth(c.date, anchor)) return <span key={c.key} className="mcell mcell--out" aria-hidden="true"><b>{c.date.getDate()}</b></span>;
+            const items = dayItems(t, c.date, c, deviceEvents, actions, true);
+            const shifts = c.shifts.filter((s) => !s.continued).map((s) => s.placed.shift);
+            const main = shifts[0];
+            const sel = isSameDay(c.date, selected);
+            const today = isSameDay(c.date, now);
+            return (
+              <button
+                key={c.key}
+                type="button"
+                className={`mcell${sel ? ' sel' : ''}${today ? ' today' : ''}`}
+                style={main && filled ? { background: main.color, color: textOn(main.color) } : undefined}
+                onClick={() => (sel ? actions.onGoToDay(c.date) : onSelect(c.date))}
+                aria-label={dayLabel(t, locale, c.date, items, today)}
+                aria-pressed={sel}
+                aria-current={today ? 'date' : undefined}
+              >
+                <b>{c.date.getDate()}</b>
+                <span className="mcell__m">
+                  {filled ? shifts.slice(0, 2).map((s) => <Icon key={s.id} name={SHIFT_ICON_NAME[s.icon]} />) : shifts.slice(0, 2).map((s) => <i key={s.id} className="dot dot--shift" style={{ background: s.color }} />)}
+                  {items.some((it) => it.kind === 'block') && <i className="dot" />}
+                  {items.some((it) => it.kind === 'device') && <i className="dot dot--ring" />}
                 </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <section className="mday" aria-live="polite">
-        <div className="mday__head">
-          <h2 className="h-row">{capitalize(formatDate(locale, selected, 'fullDay'))}</h2>
-          <button type="button" className="gbtn round" onClick={() => actions.onSlot(selected, 9)} aria-label={t.calendar.add}>
-            <Icon name="plus" />
-          </button>
+              </button>
+            );
+          })}
         </div>
-        <DayList items={items} />
-        {items.length > 0 && (
-          <button type="button" className="mday__open" onClick={() => actions.onGoToDay(selected)}>
+        <ul className="legend">
+          {counts.map(({ shift, n }) => (
+            <li key={shift.id}>
+              <ShiftTile icon={shift.icon} color={shift.color} size={22} />
+              {shift.title} {n}
+            </li>
+          ))}
+          <li><i className="dot" />{t.common.event}</li>
+          <li><i className="dot dot--ring" />{t.calendar.phoneEvent}</li>
+        </ul>
+      </div>
+      <section className="group" aria-live="polite">
+        <div className="h2">
+          <h2>{capitalize(formatDate(locale, selected, 'weekdayDay'))}</h2>
+          <button type="button" className="link" onClick={() => actions.onGoToDay(selected)}>
             {t.calendar.openDay}
           </button>
-        )}
+        </div>
+        <DayList items={dayItems(t, selected, selectedDay, deviceEvents, actions)} />
       </section>
-    </div>
+    </>
   );
 }
 
-const CHIP_H = 25; // px per chip incl. gap
-const NUM_H = 24; // the day number
+const FIT = 3; // names that fit in a day
 
-function DetailedMonth({ anchor, contents, deviceEvents, today, actions, labels }: Props) {
+function DetailedMonth({ anchor, contents, deviceEvents, now, actions }: Props) {
   const { t, locale } = useI18n();
-  const { monthDetailedShift } = useSettings();
-  const full = monthDetailedShift === 'full';
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [cellH, setCellH] = useState(96);
-  const rows = Math.ceil(contents.length / 7);
-
-  useEffect(() => {
-    const el = gridRef.current;
-    if (!el) return;
-    const measure = () => setCellH(el.clientHeight / rows);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [rows]);
-
-  const fit = Math.max(1, Math.floor((cellH - NUM_H - 4) / CHIP_H));
-
+  const short = useSettings().monthDetailedShift === 'short';
   return (
-    <div className="month month--detailed">
-      <div className="mwd">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
-      <div className="mgrid mgrid--detailed" ref={gridRef} style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
+    <div className="card board board--names">
+      <div className="board__grid">
+        <WeekdayRow now={now} anchor={anchor} />
         {contents.map((c) => {
-          // Full: the day's first shift colours the whole cell, with its icon; the day's items are not drawn.
-          const first = full ? c.shifts.find((s) => !s.continued)?.placed.shift : undefined;
-          const all = first ? [] : dayItems(t, c.date, c, deviceEvents, actions, true);
-          const shown: DayItem[] = all.length > fit ? all.slice(0, fit - 1) : all;
-          const more = all.length - shown.length;
+          if (!isSameMonth(c.date, anchor)) return <span key={c.key} className="ncell ncell--out" aria-hidden="true"><b>{c.date.getDate()}</b></span>;
+          const items = dayItems(t, c.date, c, deviceEvents, actions, true);
+          const named = items.filter((it) => !it.continued);
+          const shown = named.length > FIT ? named.slice(0, FIT - 1) : named;
+          const today = isSameDay(c.date, now);
           return (
-            <button
-              key={c.key}
-              type="button"
-              className={`dcell${first ? ' dcell--full' : ''}${isSameMonth(c.date, anchor) ? '' : ' out'}${isSameDay(c.date, today) ? ' today' : ''}`}
-              style={first ? { background: first.color, color: textOn(first.color) } : undefined}
-              onClick={() => actions.onOpenDay(c.date)}
-              aria-label={formatDate(locale, c.date, 'fullDay')}
-            >
-              <span className="n">{c.date.getDate()}</span>
-              {first ? (
-                <span className="dcell__icon" aria-hidden="true">
-                  <Icon name={SHIFT_ICON_NAME[first.icon]} />
+            <button key={c.key} type="button" className={`ncell${today ? ' today' : ''}`} onClick={() => actions.onOpenDay(c.date)} aria-label={dayLabel(t, locale, c.date, items, today)} aria-current={today ? 'date' : undefined}>
+              <b>{c.date.getDate()}</b>
+              {shown.map((it) => (
+                <span key={it.k} className={`chip chip--${it.kind}`} style={{ ['--c' as string]: it.color, ...(it.kind === 'shift' ? { color: textOn(it.color) } : {}) }}>
+                  {short && it.kind === 'shift' ? [...it.title].slice(0, 3).join('') : it.title}
                 </span>
-              ) : (
-                <>
-                  {shown.map((it) => (
-                    <span key={it.k} className={`mchip mchip--${it.kind}`} style={{ ['--c' as string]: it.color }}>
-                      <b>{it.title}</b>
-                      {it.short && <small>{it.short}</small>}
-                    </span>
-                  ))}
-                  {more > 0 && <span className="mchip__more">+{more}</span>}
-                </>
-              )}
+              ))}
+              {named.length > shown.length && <small>+{named.length - shown.length}</small>}
             </button>
           );
         })}

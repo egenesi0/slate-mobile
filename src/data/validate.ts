@@ -230,7 +230,6 @@ export function sanitizeSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS
   };
   return {
     theme: s.theme === 'light' || s.theme === 'dark' || s.theme === 'system' ? s.theme : base.theme,
-    oled: typeof s.oled === 'boolean' ? s.oled : base.oled,
     summaryRange,
     mode: s.mode === 'local' || s.mode === 'hosted' ? s.mode : base.mode,
     pay: payOut,
@@ -239,8 +238,9 @@ export function sanitizeSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS
     locale: s.locale === null ? null : isLocale(s.locale) ? s.locale : base.locale,
     defaultView: (['day', 'week', 'month', 'agenda'] as unknown[]).includes(s.defaultView) ? (s.defaultView as ViewMode) : base.defaultView,
     monthStyle: s.monthStyle === 'compact' || s.monthStyle === 'detailed' ? s.monthStyle : base.monthStyle,
-    monthDetailedShift: s.monthDetailedShift === 'compact' || s.monthDetailedShift === 'full' ? s.monthDetailedShift : base.monthDetailedShift,
-    monthCompactShift: s.monthCompactShift === 'dot' || s.monthCompactShift === 'line' ? s.monthCompactShift : base.monthCompactShift,
+    // Values of versions before the redesign ('compact', 'full', 'dot', 'line') start from the new default.
+    monthDetailedShift: s.monthDetailedShift === 'name' || s.monthDetailedShift === 'short' ? s.monthDetailedShift : base.monthDetailedShift,
+    monthCompactShift: s.monthCompactShift === 'fill' || s.monthCompactShift === 'mark' ? s.monthCompactShift : base.monthCompactShift,
     customShiftColors: Array.isArray(s.customShiftColors)
       ? s.customShiftColors.filter((c): c is string => typeof c === 'string' && HEX_COLOR.test(c)).map((c) => c.toUpperCase()).slice(0, 12)
       : base.customShiftColors,

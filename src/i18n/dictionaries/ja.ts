@@ -32,6 +32,10 @@ export const ja: Dictionary = {
     "altro": "その他"
   },
   "colors": {
+    "green": "グリーン",
+    "blue": "ブルー",
+    "orange": "オレンジ",
+    "grey": "グレー",
     "apricot": "アプリコット",
     "sand": "サンド",
     "dune": "デューン",
@@ -56,12 +60,15 @@ export const ja: Dictionary = {
     "agenda": "予定"
   },
   "nav": {
+    "menu": "メインメニュー",
     "summary": "集計",
     "calendar": "カレンダー",
     "shifts": "シフト",
     "settings": "設定"
   },
   "summary": {
+    "hours": "時間",
+    "workedPlanned": "実績と予定、{range}",
     "title": "まとめ",
     "close": "まとめを閉じる",
     "thisWeek": "今週",
@@ -70,41 +77,55 @@ export const ja: Dictionary = {
     "total": "合計"
   },
   "calendar": {
+    "blocks": "ブロック",
+    "now": "現在",
+    "untilLeft": "{time}まで、残り{left}",
+    "startsIn": "{left}後に開始",
+    "finished": "終了",
+    "tomorrow": "明日",
+    "inDays": "{n}日後",
+    "noShift": "シフトなし",
+    "dayOff": "休み",
+    "nextShift": "次：{title}、{day} {time}",
+    "range": "{start}～{end}",
+    "paid": "実働 {hours}",
+    "toTime": "{time}まで",
+    "phoneEvent": "端末の予定",
+    "nothingPlanned": "予定なし",
+    "nothingHint": "シフト、または勉強・仕事・授業のブロックを追加しましょう。",
+    "addToDay": "この日に追加",
+    "fromToday": "今日 {date} から",
+    "hoursShort": "h",
     "previous": "前へ",
     "next": "次へ",
     "view": "表示",
     "today": "今日",
     "addAt": "{time}に追加",
-    "openDate": "{date}を開く",
     "openDay": "日を開く",
     "more": "他{count}件",
     "emptyDay": "この日はシフトもブロックもありません。",
-    "emptyMonth": "今月はブロックもシフトもありません。日をタップして追加できます。",
     "recurring": "繰り返し",
     "allDay": "終日",
     "shiftLabel": "シフト {title}",
     "deviceEvent": "カレンダーの予定",
-    "emptyWeekTitle": "空いている週",
-    "emptyWeekHint": "グリッドの時間か + をタップして、ブロックやシフトを追加しましょう。",
     "add": "ブロックまたはシフトを追加",
     "daysCount": "{count}日",
-    "emptyWeekTitleBefore": "空いている",
-    "emptyWeekTitleAccent": "週。",
     "newEvent": "新しいブロック",
-    "emptyWeekLede": "今週はブロックがありません。空いている時間をタップして追加しましょう。",
     "createShift": "シフトを作成",
-    "dontShowAgain": "今後表示しない",
     "weekTag": "第{n}週、{range}"
   },
   "create": {
-    "whatToAdd": "何を追加しますか？",
-    "addShift": "シフトを追加",
     "eventHint": "勉強、仕事、授業、その他",
-    "shiftHint": "登録済みのシフトをこの日に入れる",
-    "noShifts": "まだシフトがありません。作成してこの日に入れましょう。",
-    "newShift": "新しいシフト"
+    "newShift": "新しいシフト",
+    "shiftHint": "一度保存すれば、どの日にも入れられます",
+    "onThisDay": "この日に登録済み",
+    "emptyTitle": "シフトはまだありません",
+    "emptyHint": "保存すると、どの日にもワンタップで入れられます。",
+    "placeRotation": "ローテーションを入れる",
+    "rotationHint": "繰り返すシフトのパターン"
   },
   "blockModal": {
+    "keep": "削除しない",
     "editTitle": "ブロックを編集",
     "newTitle": "新しいブロック",
     "title": "タイトル",
@@ -119,7 +140,6 @@ export const ja: Dictionary = {
     "repeatEnd": "繰り返しの終了",
     "never": "なし",
     "until": "日付を指定",
-    "repeatEndDate": "繰り返しの終了日",
     "deleteWhat": "どれを削除しますか？",
     "deleteCurrent": "このブロックのみ",
     "deleteFollowing": "これ以降すべて",
@@ -143,11 +163,13 @@ export const ja: Dictionary = {
     "overnight": "このシフトは翌日に終了します。",
     "appliesEverywhere": "変更は、このシフトが入っているすべての日に反映されます。",
     "removeFrom": "{day}から外す",
-    "thisDay": "この日",
     "confirmDelete": "シフト「{title}」を削除しますか？入っているすべての日から外され、この操作は取り消せません。",
     "deleteShift": "シフトを削除"
   },
   "breaks": {
+    "paid": "実働時間",
+    "less": "減らす",
+    "more": "増やす",
     "label": "無給の休憩",
     "hint": "勤務時間や給与に含めない分数です。",
     "withBreak": "休憩 {minutes} 分",
@@ -155,6 +177,9 @@ export const ja: Dictionary = {
     "excluded": "除外した休憩: {minutes} 分"
   },
   "rotation": {
+    "place": "{n}件のシフトを入れる",
+    "placeOne": "1件のシフトを入れる",
+    "worked": "{n}日、勤務{worked}日",
     "pattern": "日のパターン",
     "section": "ローテーション",
     "intro": "ローテーションはシフトの繰り返しパターンです。例: 朝2日・夜2日・休み4日。",
@@ -248,12 +273,11 @@ export const ja: Dictionary = {
     "flexible": "フレックス",
     "detailedTitle": "詳細な月表示のシフト",
     "compactTitle": "コンパクトな月表示のシフト",
-    "detailedCompact": "コンパクト",
-    "detailedFull": "全体",
-    "compactDot": "ドット",
-    "compactLine": "ライン",
-    "detailedHint": "コンパクトはタイトルと時間を表示します。全体は1日全体をシフトの色にし、アイコンを表示します。その日の予定は非表示になります。",
-    "compactHint": "ドットはシフトごとに小さな四角を表示します。ラインは日の下部にシフトの色の太いバーを表示します。",
+    "monthHint": "コンパクトは日を色で表示し、詳細は予定名を表示します。",
+    "detailedShort": "短い名前",
+    "detailedName": "名前全体",
+    "compactFill": "日を塗る",
+    "compactMark": "ドット",
   },
   "settingsPages": {
     "appearance": {"title": "外観", "short": "テーマ、色、アイコン、表示", "lede": "テーマ、アクセントカラー、アイコン、Slateの表示です。この端末に保存されます。"},
@@ -292,6 +316,7 @@ export const ja: Dictionary = {
     "donateBody": "Slateは無料で、広告もありません。役に立ったら、Ko-fiで開発者にコーヒーを贈れます。"
   },
   "appIcon": {
+    "follows": "アクセントカラーに合わせます",
     "label": "アプリのアイコン",
     "hint": "ホーム画面のアイコンを変えます。データは変わりません。",
     "warnTitle": "アプリのアイコンを変更しますか？",
@@ -310,7 +335,6 @@ export const ja: Dictionary = {
     "change": "変更",
     "addReport": "レポートを追加",
     "reports": "レポート",
-    "noReports": "レポートを追加すると、ここに数値が表示されます。",
     "pickReport": "レポートを追加",
     "reportHours": "シフトごとの時間",
     "reportHoursHint": "各シフトの有給時間",
@@ -392,18 +416,14 @@ export const ja: Dictionary = {
     "dontShow": "今後表示しない"
   },
   "shiftsView": {
-    "intro": "ここでシフトを作成し、カレンダーから各日に入れましょう。",
+    "paidHours": "実働時間",
+    "emptyHint": "シフトを一度保存すれば、どの日にもワンタップで入れられます。",
     "loadError": "シフトの読み込みまたは保存ができませんでした：{error}",
     "empty": "まだシフトがありません。",
     "createFirst": "最初のシフトを作成",
     "nextDay": "（翌日）",
     "title": "シフト",
-    "tag": "シフト · 保存済み {count}",
-    "titleBefore": "あなたの",
-    "titleAccent": "シフト。",
-    "inMonth": "{month}",
-    "hours": "シフト時間（月）",
-    "howToPlace": "シフトを配置するには、カレンダーの空いている時間をタップして「シフト」を選びます。"
+    "inMonth": "{month}"
   },
   "settings": {
     "title": "設定",
@@ -411,14 +431,11 @@ export const ja: Dictionary = {
     "themeLight": "ライト",
     "themeDark": "ダーク",
     "themeSystem": "システム",
-    "oled": "OLED黒",
-    "oledHint": "ダークテーマの背景を純粋な黒にします。",
     "widgets": "ウィジェット",
     "widgetsSoon": "近日公開",
-    "viewSettings": "表示設定",
+    "viewSettings": "表示",
     "accent": "アクセントカラー",
     "customColor": "カスタムカラー",
-    "accentHint": "このデバイスで、アプリ全体のボタン、選択項目、今日の日付に使われます。",
     "defaultView": "デフォルトの表示",
     "monthStyle": "月の表示",
     "monthCompact": "コンパクト",
@@ -453,7 +470,7 @@ export const ja: Dictionary = {
     "legalTerms": "利用規約",
     "legalPrivacy": "プライバシーポリシー",
     "legalWebsite": "ウェブサイト",
-    "fonts": "フォント：Syne、DM Mono（SIL Open Font License）",
+    "fonts": "フォント：Syne（SIL Open Font License）",
     "loadProblem": "保存データを読み込めませんでした。コピーを残し、アプリを初期状態で起動しました。",
     "tag": "この端末",
     "backup": "バックアップ",
@@ -472,55 +489,20 @@ export const ja: Dictionary = {
     "open": "カレンダーで開く"
   },
   "settingsGroups": {
-    "permissions": "権限",
-    "work": "仕事",
     "data": "データ"
   },
   "onboarding": {
-    "tag": "ようこそ",
-    "titleBefore": "あなたの一週間を、",
-    "titleAccent": "ブロックで。",
-    "lede": "勉強、仕事、授業を見やすいグリッドで整理。データはすべてこの端末に保存され、アカウントもクラウドも不要です。",
-    "points": [
-      {
-        "name": "カレンダーを並べて",
-        "text": "端末の予定が斜線付きでブロックの間に表示されます。"
-      },
-      {
-        "name": "ブロックをコピー（任意）",
-        "text": "Slate は「Slate」カレンダーに書き込めます。"
-      },
-      {
-        "name": "すべてここに",
-        "text": "アカウント不要。データは端末に残ります。"
-      }
-    ],
-    "start": "はじめる",
-    "calTag": "カレンダー",
-    "calTitleBefore": "予定を",
-    "calTitleAccent": "ひとつに。",
-    "calLede": "Slate は端末のカレンダーの予定をブロックの横に表示したり、ブロックをカレンダーにコピーしたりできます。端末から許可を求められます。設定からいつでも変更できます。",
-    "connect": "カレンダーを接続",
+    "skip": "スキップ",
+    "continue": "次へ",
     "notNow": "今はしない",
-    "step": "はじめての起動",
-    "flow": {
-      "skip": "スキップ",
-      "continue": "次へ",
-      "w1Title": "あなたの一週間を、",
-      "w1Accent": "ブロックで。",
-      "w1Lede": "勉強・仕事・授業を一本のタイムラインに。データはこの端末に残ります。",
-      "w1a": "1日にブロックとシフトをまとめて表示",
-      "w1b": "各ブロックの前にリマインダー",
-      "w1c": "サーバーには何も送信されません",
-      "n1Title": "各ブロックの前に",
-      "n1Accent": "お知らせ。",
-      "n1Lede": "勉強ブロック・シフト・授業の数分前にお知らせできます。リマインダーはこの端末でスケジュールされ、サーバーから送られることはありません。",
-      "allowNotif": "通知を許可",
-      "c1Title": "ほかのカレンダーも、",
-      "c1Accent": "一緒に。",
-      "c1Lede": "この端末のカレンダーの予定をブロックの横に表示したり、ブロックを「Slate」という名前のカレンダーにコピーしたりできます。何もアップロードされません。",
-      "allowCal": "カレンダーへのアクセスを許可"
-    }
+    "welcome": "シフトと一週間をひとつのボードに。アカウント不要、データはこのスマホの中だけ。",
+    "notifyTitle": "始まる前にお知らせ",
+    "notify": "シフトやブロックの前にお知らせします。リマインダーはこのスマホで設定され、サーバーからは送信されません。",
+    "allowNotifications": "通知を許可",
+    "calendarTitle": "予定をまとめて",
+    "calendar": "このスマホのカレンダーの予定を、シフトと並べて表示します。アップロードはされません。",
+    "allowCalendar": "カレンダーへのアクセスを許可",
+    "art": {"soon": "30分後に{title}", "yourShift": "あなたのシフト", "yourBlock": "あなたのブロック", "phoneEvent": "スマホのカレンダーから", "block": "統計学", "event": "夕食"}
   },
   "calendarSync": {
     "title": "端末のカレンダー",
@@ -536,7 +518,6 @@ export const ja: Dictionary = {
     "statusDenied": "拒否",
     "deniedHint": "カレンダーへのアクセスが拒否されています。端末の設定で Slate を選び、カレンダーへのアクセスを許可してください。",
     "writeOnlyHint": "追加のみのアクセスでは、ブロックをカレンダーに追加できますが予定は読み取れません。Slate で表示するには、端末の設定でフルアクセスを許可してください。",
-    "showEvents": "Slate に予定を表示",
     "visible": "表示するカレンダー",
     "noCalendars": "この端末にカレンダーが見つかりません。",
     "readOnly": "閲覧のみ",
@@ -562,8 +543,6 @@ export const ja: Dictionary = {
     "countOf": "{total} 件中 {n} 件",
     "footer": "データは端末の外に出ません。Slate はこの端末のカレンダーだけを読み書きします。",
     "onPhone": "この端末",
-    "pickerBefore": "表示する",
-    "pickerAccent": "カレンダー。",
     "pickerLede": "これらのカレンダーの予定が、斜線付きでブロックの横に表示されます。編集はカレンダーアプリで行います。",
     "slateHidden": "ブロックのコピー先, 二重に表示されないようここでは非表示",
     "pickerTitle": "表示するカレンダー"

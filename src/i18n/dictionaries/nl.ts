@@ -32,6 +32,10 @@ export const nl: Dictionary = {
     "altro": "Overig"
   },
   "colors": {
+    "green": "Groen",
+    "blue": "Blauw",
+    "orange": "Oranje",
+    "grey": "Grijs",
     "apricot": "Abrikoos",
     "sand": "Zand",
     "dune": "Duin",
@@ -56,12 +60,15 @@ export const nl: Dictionary = {
     "agenda": "Agenda"
   },
   "nav": {
+    "menu": "Hoofdmenu",
     "summary": "Overzicht",
     "calendar": "Agenda",
     "shifts": "Diensten",
     "settings": "Instellingen"
   },
   "summary": {
+    "hours": "uur",
+    "workedPlanned": "Gewerkt en gepland, {range}",
     "title": "Overzicht",
     "close": "Overzicht sluiten",
     "thisWeek": "Deze week",
@@ -70,41 +77,55 @@ export const nl: Dictionary = {
     "total": "Totaal"
   },
   "calendar": {
+    "blocks": "Blokken",
+    "now": "Nu",
+    "untilLeft": "Tot {time}, nog {left}",
+    "startsIn": "Begint over {left}",
+    "finished": "Klaar",
+    "tomorrow": "Morgen",
+    "inDays": "Over {n} dagen",
+    "noShift": "Geen dienst",
+    "dayOff": "Vrije dag",
+    "nextShift": "Volgende: {title}, {day} om {time}",
+    "range": "{start} – {end}",
+    "paid": "{hours} betaald",
+    "toTime": "tot {time}",
+    "phoneEvent": "Telefoonafspraak",
+    "nothingPlanned": "Niets gepland",
+    "nothingHint": "Voeg een van je diensten toe, of een blok voor studie, werk of les.",
+    "addToDay": "Aan deze dag toevoegen",
+    "fromToday": "Vanaf vandaag, {date}",
+    "hoursShort": "u",
     "previous": "Vorige",
     "next": "Volgende",
     "view": "Weergave",
     "today": "Vandaag",
     "addAt": "Toevoegen om {time}",
-    "openDate": "{date} openen",
     "openDay": "Dag openen",
     "more": "+{count} meer",
     "emptyDay": "Geen diensten of blokken op deze dag.",
-    "emptyMonth": "Deze maand geen blokken of diensten. Tik op een dag om er een toe te voegen.",
     "recurring": "terugkerend",
     "allDay": "Hele dag",
     "shiftLabel": "Dienst {title}",
     "deviceEvent": "Agenda-afspraak",
-    "emptyWeekTitle": "Een vrije week",
-    "emptyWeekHint": "Tik op een uur in het rooster, of op de +, om een blok of dienst toe te voegen.",
     "add": "Blok of dienst toevoegen",
     "daysCount": "{count} dagen",
-    "emptyWeekTitleBefore": "Een vrije",
-    "emptyWeekTitleAccent": "week.",
     "newEvent": "Nieuw blok",
-    "emptyWeekLede": "Geen blokken deze week. Tik op een leeg uur om er een toe te voegen.",
     "createShift": "Dienst maken",
-    "dontShowAgain": "Niet meer tonen",
     "weekTag": "Week {n}, {range}"
   },
   "create": {
-    "whatToAdd": "Wat wil je toevoegen?",
-    "addShift": "Een dienst toevoegen",
     "eventHint": "Studie, werk, les of iets anders",
-    "shiftHint": "Zet een van je diensten op deze dag",
-    "noShifts": "Je hebt nog geen diensten gemaakt. Maak er een om die op deze dag te zetten.",
-    "newShift": "Nieuwe dienst"
+    "newShift": "Nieuwe dienst",
+    "shiftHint": "Eén keer opslaan, op elke dag zetten",
+    "onThisDay": "Op deze dag",
+    "emptyTitle": "Nog geen diensten",
+    "emptyHint": "Sla er een op en je zet hem met één tik op elke dag.",
+    "placeRotation": "Een rotatie plaatsen",
+    "rotationHint": "Een patroon van diensten dat zich herhaalt"
   },
   "blockModal": {
+    "keep": "Behouden",
     "editTitle": "Blok bewerken",
     "newTitle": "Nieuw blok",
     "title": "Titel",
@@ -119,7 +140,6 @@ export const nl: Dictionary = {
     "repeatEnd": "Einde herhaling",
     "never": "Nooit",
     "until": "Tot en met",
-    "repeatEndDate": "Einddatum van de herhaling",
     "deleteWhat": "Wat wil je verwijderen?",
     "deleteCurrent": "Alleen dit blok",
     "deleteFollowing": "Dit en de volgende",
@@ -143,11 +163,13 @@ export const nl: Dictionary = {
     "overnight": "De dienst eindigt de volgende dag.",
     "appliesEverywhere": "Wijzigingen gelden voor alle dagen waarop deze dienst staat.",
     "removeFrom": "Verwijderen van {day}",
-    "thisDay": "deze dag",
     "confirmDelete": "De dienst “{title}” verwijderen? Hij verdwijnt van alle dagen waarop hij staat en dit kan niet ongedaan worden gemaakt.",
     "deleteShift": "Dienst verwijderen"
   },
   "breaks": {
+    "paid": "Betaalde tijd",
+    "less": "Minder",
+    "more": "Meer",
     "label": "Onbetaalde pauze",
     "hint": "Minuten die niet als gewerkte uren of loon tellen.",
     "withBreak": "pauze {minutes} min",
@@ -155,6 +177,9 @@ export const nl: Dictionary = {
     "excluded": "Pauzes niet geteld: {minutes}"
   },
   "rotation": {
+    "place": "Plaats {n} diensten",
+    "placeOne": "Plaats 1 dienst",
+    "worked": "{n} dagen, {worked} gewerkt",
     "pattern": "Dagpatroon",
     "section": "Roosters",
     "intro": "Een rooster herhaalt een patroon van diensten, bijvoorbeeld twee ochtenden, twee nachten, vier vrij.",
@@ -248,12 +273,11 @@ export const nl: Dictionary = {
     "flexible": "Flexibel",
     "detailedTitle": "Diensten in de gedetailleerde maandweergave",
     "compactTitle": "Diensten in de compacte maandweergave",
-    "detailedCompact": "Compact",
-    "detailedFull": "Volledig",
-    "compactDot": "Stip",
-    "compactLine": "Lijn",
-    "detailedHint": "Compact toont de titel en de tijden. Volledig kleurt de hele dag in de kleur van de dienst en toont het pictogram; de afspraken van die dag worden verborgen.",
-    "compactHint": "Stip toont een klein vierkantje per dienst. Lijn tekent een dikke balk in de kleur van de dienst onderaan de dag.",
+    "monthHint": "Compact kleurt elke dag. Gedetailleerd schrijft wat erop staat.",
+    "detailedShort": "Korte naam",
+    "detailedName": "Volledige naam",
+    "compactFill": "Dag gekleurd",
+    "compactMark": "Stip",
   },
   "settingsPages": {
     "appearance": {"title": "Uiterlijk", "short": "Thema, kleur, pictogram en weergaven", "lede": "Thema, accentkleur, pictogram en weergaven van Slate. Wordt op dit apparaat bewaard."},
@@ -292,6 +316,7 @@ export const nl: Dictionary = {
     "donateBody": "Slate is gratis en heeft geen advertenties. Als het helpt, kun je de ontwikkelaar trakteren op Ko-fi."
   },
   "appIcon": {
+    "follows": "Volgt de accentkleur",
     "label": "App-icoon",
     "hint": "Wijzigt het icoon op het beginscherm. Je gegevens blijven hetzelfde.",
     "warnTitle": "App-icoon wijzigen?",
@@ -310,7 +335,6 @@ export const nl: Dictionary = {
     "change": "Wijzig",
     "addReport": "Rapport toevoegen",
     "reports": "Rapporten",
-    "noReports": "Voeg een rapport toe om de cijfers hier te zien.",
     "pickReport": "Rapport toevoegen",
     "reportHours": "Uren per dienst",
     "reportHoursHint": "Betaalde uren per dienst",
@@ -392,18 +416,14 @@ export const nl: Dictionary = {
     "dontShow": "Niet meer tonen"
   },
   "shiftsView": {
-    "intro": "Maak hier je diensten en zet ze daarna vanuit de agenda op dagen.",
+    "paidHours": "Betaalde uren",
+    "emptyHint": "Sla een dienst één keer op en zet hem met één tik op elke dag.",
     "loadError": "De diensten konden niet worden geladen of opgeslagen: {error}",
     "empty": "Je hebt nog geen diensten.",
     "createFirst": "Maak je eerste dienst",
     "nextDay": "(volgende dag)",
     "title": "Diensten",
-    "tag": "Diensten · {count} opgeslagen",
-    "titleBefore": "Je",
-    "titleAccent": "diensten.",
-    "inMonth": "In {month}",
-    "hours": "Dienturen (maand)",
-    "howToPlace": "Tik op een leeg uur in de agenda en kies “Dienst” om een dienst te plaatsen."
+    "inMonth": "In {month}"
   },
   "settings": {
     "title": "Instellingen",
@@ -411,14 +431,11 @@ export const nl: Dictionary = {
     "themeLight": "Licht",
     "themeDark": "Donker",
     "themeSystem": "Systeem",
-    "oled": "OLED-zwart",
-    "oledHint": "Puur zwarte achtergrond in het donkere thema.",
     "widgets": "Widgets",
     "widgetsSoon": "Binnenkort",
-    "viewSettings": "Weergave-instellingen",
+    "viewSettings": "Weergaven",
     "accent": "Accentkleur",
     "customColor": "Eigen kleur",
-    "accentHint": "Geldt voor knoppen, selecties en de dag van vandaag in de hele app, op dit apparaat.",
     "defaultView": "Standaardweergave",
     "monthStyle": "Maandweergave",
     "monthCompact": "Compact",
@@ -453,7 +470,7 @@ export const nl: Dictionary = {
     "legalTerms": "Gebruiksvoorwaarden",
     "legalPrivacy": "Privacyverklaring",
     "legalWebsite": "Website",
-    "fonts": "Lettertypen: Syne en DM Mono (SIL Open Font License)",
+    "fonts": "Lettertype: Syne (SIL Open Font License)",
     "loadProblem": "De opgeslagen gegevens konden niet worden gelezen. Er is een kopie bewaard en de app is opnieuw begonnen.",
     "tag": "Op dit apparaat",
     "backup": "Back-up",
@@ -472,55 +489,20 @@ export const nl: Dictionary = {
     "open": "Openen in Agenda"
   },
   "settingsGroups": {
-    "permissions": "Rechten",
-    "work": "Werk",
     "data": "Gegevens"
   },
   "onboarding": {
-    "tag": "Welkom",
-    "titleBefore": "Je week,",
-    "titleAccent": "in blokken.",
-    "lede": "Plan studie, werk en colleges in een overzichtelijk rooster. Alles blijft op deze telefoon: geen account, geen cloud.",
-    "points": [
-      {
-        "name": "Je agenda’s ernaast",
-        "text": "Afspraken van je telefoon verschijnen gearceerd tussen de blokken."
-      },
-      {
-        "name": "Kopieer je blokken, als je wilt",
-        "text": "Slate kan ze in een agenda “Slate” zetten."
-      },
-      {
-        "name": "Alles blijft hier",
-        "text": "Geen account. Je gegevens blijven op de telefoon."
-      }
-    ],
-    "start": "Beginnen",
-    "calTag": "Agenda’s",
-    "calTitleBefore": "Je plannen,",
-    "calTitleAccent": "samen.",
-    "calLede": "Slate kan afspraken uit de agenda’s van je telefoon naast je blokken tonen en je blokken naar een agenda kopiëren. Je telefoon vraagt om toestemming; je kunt dit altijd wijzigen in Instellingen.",
-    "connect": "Agenda koppelen",
+    "skip": "Overslaan",
+    "continue": "Doorgaan",
     "notNow": "Niet nu",
-    "step": "Eerste start",
-    "flow": {
-      "skip": "Overslaan",
-      "continue": "Doorgaan",
-      "w1Title": "Je week,",
-      "w1Accent": "in blokken.",
-      "w1Lede": "Studie, werk en colleges op één tijdlijn. Je gegevens blijven op deze telefoon.",
-      "w1a": "Blokken en diensten op één dag",
-      "w1b": "Een herinnering vóór elk blok",
-      "w1c": "Niets wordt naar een server gestuurd",
-      "n1Title": "Een seintje vóór",
-      "n1Accent": "elk blok.",
-      "n1Lede": "Slate kan je een paar minuten vóór een studieblok, dienst of les herinneren. Herinneringen worden op deze telefoon ingepland en nooit vanaf een server verstuurd.",
-      "allowNotif": "Meldingen toestaan",
-      "c1Title": "Je andere",
-      "c1Accent": "agenda's, ook.",
-      "c1Lede": "Slate kan gebeurtenissen uit de agenda's op deze telefoon naast je blokken tonen, en je blokken in een agenda met de naam Slate zetten. Er wordt niets geüpload.",
-      "allowCal": "Agenda-toegang toestaan"
-    }
+    "welcome": "Je diensten en je week op één bord. Geen account: alles blijft op deze telefoon.",
+    "notifyTitle": "Een seintje vooraf",
+    "notify": "Slate kan je waarschuwen voor elke dienst en elk blok. Herinneringen staan op deze telefoon en komen nooit van een server.",
+    "allowNotifications": "Meldingen toestaan",
+    "calendarTitle": "Al je plannen",
+    "calendar": "Zie de afspraken uit de agenda’s op deze telefoon naast je diensten. Er wordt niets geüpload.",
+    "allowCalendar": "Agenda-toegang toestaan",
+    "art": {"soon": "{title} over 30 minuten", "yourShift": "Je dienst", "yourBlock": "Je blok", "phoneEvent": "Uit de agenda van je telefoon", "block": "Statistiek", "event": "Avondeten"}
   },
   "calendarSync": {
     "title": "Agenda’s op de telefoon",
@@ -536,7 +518,6 @@ export const nl: Dictionary = {
     "statusDenied": "Geweigerd",
     "deniedHint": "Toegang tot agenda’s is geweigerd. Open Instellingen op je telefoon, kies Slate en sta toegang tot agenda’s toe.",
     "writeOnlyHint": "Met alleen-toevoegen-toegang kan Slate je blokken in een agenda zetten maar geen afspraken lezen. Sta volledige toegang toe in Instellingen om ze in Slate te zien.",
-    "showEvents": "Afspraken tonen in Slate",
     "visible": "Getoonde agenda’s",
     "noCalendars": "Geen agenda’s gevonden op deze telefoon.",
     "readOnly": "Alleen-lezen",
@@ -562,8 +543,6 @@ export const nl: Dictionary = {
     "countOf": "{n} van {total}",
     "footer": "Niets verlaat de telefoon: Slate leest en schrijft alleen de agenda’s van dit apparaat.",
     "onPhone": "Op de telefoon",
-    "pickerBefore": "Wat je",
-    "pickerAccent": "ziet.",
     "pickerLede": "Afspraken uit deze agenda’s verschijnen gearceerd naast je blokken. Bewerk ze in de Agenda-app.",
     "slateHidden": "Bestemming van je blokken, hier verborgen zodat je ze niet dubbel ziet",
     "pickerTitle": "Agenda’s om te tonen"

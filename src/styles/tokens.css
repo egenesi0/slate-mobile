@@ -1,45 +1,47 @@
-/* DESIGN.md tokens + the Slate accent "Gesso" (docs/design-notes.md §1).
-   Dark is the default; [data-theme="light"] redefines. A user-picked accent
-   overrides --accent / --accent-ink inline (src/app/theme.ts); the -lo/-md/-hi
-   scale derives from it with relative colour syntax. */
+/* Design tokens. Black in the dark theme, white in the light one, like the
+   system apps. A user-picked accent overrides --accent / --accent-ink inline
+   (src/app/theme.ts); the soft shades follow it.
+   Three fills carry meaning everywhere: a shift is a solid colour, a block is a
+   soft tint, a phone event is an outline. */
 
 :root {
-  /* Neutral ground: dark grey (the chalk accent's light shade, inverted). */
-  --bg: #1b1b1b;  --bg-raise: #232323;  --nav-bg: rgba(27,27,27,.9);
-  --line: rgba(255,255,255,.08);  --line-hi: rgba(255,255,255,.16);
-  --text: #efefef;  --mid: #8d8d96;  --dim: #5c5c66;
+  --bg: #000000;  --card: #1c1c1e;  --card2: #2c2c2e;  --sheet: #111113;
+  --line: #38383a;  --grab: #5a5a5e;
+  --text: #ffffff;  --mid: #a1a1a8;  --ev: #7a7a80;  --off: #808086;
+  --ink: #0f1222;
 
-  --accent: #8fa8ff;  --accent-ink: #0a0a0a;
-  --accent-lo: color-mix(in srgb, var(--accent) 10%, transparent);
-  --accent-md: color-mix(in srgb, var(--accent) 22%, transparent);
-  --accent-hi: color-mix(in srgb, var(--accent) 36%, transparent);
+  --accent: #8fa8ff;  --accent-ink: #0f1222;
+  --soft: color-mix(in srgb, var(--accent) 22%, #08080c);
+  --soft-text: color-mix(in srgb, var(--accent) 50%, #ffffff);
 
-  --warn: #ff5c8a;  --ok: #4ade80;
+  --danger: #ff8fa8;  --gold: #f5b942;  --gold-soft: #33280f;
+  --glass: rgba(38,38,41,.8);  --edge: rgba(255,255,255,.13);
+  --shadow: 0 10px 30px rgba(0,0,0,.35);  --scrim: rgba(0,0,0,.6);
 
-  /* how much of a block colour goes into its fill (design-notes §3) */
-  --tint: 20%;  --tint-shift: 11%;  --hatch: 30%;
+  /* how much of a colour goes into a block's tint and a shift's body */
+  --tint: 24%;  --tint-shift: 20%;  --mark-dark: 0%;
 
-  --syne: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
-  --sys: -apple-system, system-ui, "Roboto", "Segoe UI", sans-serif;
-  --ease: cubic-bezier(.22,1,.36,1);  --spring: cubic-bezier(.34,1.56,.64,1);
+  --syne: "Syne", "Avenir Next", system-ui, sans-serif;
+  --sys: -apple-system, BlinkMacSystemFont, "Roboto", system-ui, sans-serif;
+  --ease: cubic-bezier(.32,.72,0,1);
   --pad: 16px;
-  --gutter: 32px;
   --st: env(safe-area-inset-top, 0px);
   --sb: env(safe-area-inset-bottom, 0px);
   color-scheme: dark;
 }
 [data-theme="light"] {
-  /* Neutral ground: chalk (the chalk accent's dark value); cards are white. */
-  --bg: #f0eee8;  --bg-raise: #ffffff;  --nav-bg: rgba(240,238,232,.92);
-  --line: rgba(0,0,0,.08);  --line-hi: rgba(0,0,0,.16);
-  --text: #17171a;  --mid: #55555f;  --dim: #8a8a94;
-  --accent: #2e7266;  --accent-ink: #ffffff;
-  --accent-lo: color-mix(in srgb, var(--accent) 7%, transparent);
-  --accent-md: color-mix(in srgb, var(--accent) 15%, transparent);
-  --accent-hi: color-mix(in srgb, var(--accent) 28%, transparent);
-  --warn: #e0336a;  --ok: #1f8a4c;
-  --tint: 26%;  --tint-shift: 14%;  --hatch: 40%;
+  --bg: #ffffff;  --card: #f2f2f7;  --card2: #e3e3ea;  --sheet: #ffffff;
+  --line: #dcdce2;  --grab: #c5c5cb;
+  --text: #000000;  --mid: #606067;  --ev: #7c7c84;  --off: #7c7c84;
+
+  --accent: #3f55b8;  --accent-ink: #ffffff;
+  --soft: color-mix(in srgb, var(--accent) 17%, #ffffff);
+  --soft-text: color-mix(in srgb, var(--accent) 84%, #000000);
+
+  --danger: #b3253f;  --gold: #8a5f00;  --gold-soft: #f6ead0;
+  --glass: rgba(250,250,252,.82);  --edge: rgba(0,0,0,.1);
+  --shadow: 0 10px 30px rgba(20,20,40,.14);  --scrim: rgba(0,0,0,.35);
+  --tint: 26%;  --tint-shift: 30%;  --mark-dark: 32%;
   color-scheme: light;
 }
 

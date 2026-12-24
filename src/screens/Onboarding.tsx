@@ -1,4 +1,4 @@
-// First launch (Timeline design, screens 01–03): welcome, notifications and
+// First launch: welcome, notifications and
 // calendars, each with Skip. System prompts come only after the Allow button.
 
 import { useState } from 'react';
@@ -6,19 +6,19 @@ import { repo, useSettings } from '../app/store';
 import { useI18n } from '../i18n/I18n';
 import { useDeviceCalendar } from '../calendar/CalendarProvider';
 import { haptics, isNative } from '../native/platform';
-import { Icon, type IconName } from '../ui/icons';
+import { fill } from '../i18n/format';
+import { CATEGORY_COLORS, SHIFT_PALETTE } from '../lib/types';
+import { Icon } from '../ui/icons';
+import { ShiftTile } from '../ui/page';
 import { requestPermission } from '../notify/notifications';
 
 type OnboardingProps = { onDone: (openCalendars: boolean) => void };
 
-const STEP_ICON: IconName[] = ['calendar', 'bell', 'calendar'];
-
-/** Timeline design, screens 01–03: welcome, notifications, calendars. Skip on every step. */
 export function Onboarding({ onDone }: OnboardingProps) {
   const { t } = useI18n();
   const settings = useSettings();
   const cal = useDeviceCalendar();
-  const f = t.onboarding.flow;
+  const o = t.onboarding;
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
 
@@ -48,52 +48,118 @@ export function Onboarding({ onDone }: OnboardingProps) {
     await finish(access === 'full');
   };
 
-  const title = [
-    { before: f.w1Title, accent: f.w1Accent, lede: f.w1Lede },
-    { before: f.n1Title, accent: f.n1Accent, lede: f.n1Lede },
-    { before: f.c1Title, accent: f.c1Accent, lede: f.c1Lede },
-  ][step];
+  const pages = [
+    { title: 'slate', text: o.welcome, action: o.continue, run: () => setStep(1), skip: null },
+    { title: o.notifyTitle, text: o.notify, action: o.allowNotifications, run: () => void allowNotifications(), skip: () => setStep(2) },
+    { title: o.calendarTitle, text: o.calendar, action: o.allowCalendar, run: () => void allowCalendar(), skip: () => void finish(false) },
+  ];
+  const page = pages[step];
 
   return (
-    <div className="screen onboarding onboarding--android">
-      <div className="onboarding__top">
-        <div className="onboarding__dots" aria-label={`${step + 1} / 3`}>
-          {[0, 1, 2].map((i) => <i key={i} className={i === step ? 'on' : ''} />)}
-        </div>
-        <button type="button" className="btn btn--text" onClick={() => void finish(false)}>{f.skip}</button>
+    <div className="ob">
+      <div className="ob__art" key={`art-${step}`} aria-hidden="true">
+        {step === 0 && <ArtRota />}
+        {step === 1 && <ArtReminder />}
+        {step === 2 && <ArtPlans />}
       </div>
-      <div className="onboarding__icon" aria-hidden="true">
-        <Icon name={STEP_ICON[step]} />
+      {step > 0 && (
+        <button type="button" className="ob__skip" onClick={() => void finish(false)}>
+          {o.skip}
+        </button>
+      )}
+      <div className="ob__text" key={`text-${step}`} aria-live="polite">
+        <h1 className={step === 0 ? 'big' : ''}>
+          {page.title}
+          <span>.</span>
+        </h1>
+        <p>{page.text}</p>
       </div>
-      <h1 className="h-display">
-        {title.before} <span className="acc">{title.accent}</span>
-      </h1>
-      <p className="lede">{title.lede}</p>
-      {step === 0 && (
-        <div className="rows">
-          {[{ ic: 'calendar', text: f.w1a }, { ic: 'bell', text: f.w1b }, { ic: 'lock', text: f.w1c }].map((p) => (
-            <div key={p.text} className="row">
-              <Icon name={p.ic as IconName} className="row__arrow" />
-              <span className="row__main"><span className="row__name">{p.text}</span></span>
-            </div>
+      <div className="ob__acts">
+        <div className="ob__dots" role="img" aria-label={`${step + 1} / ${pages.length}`}>
+          {pages.map((_, i) => (
+            <i key={i} className={i === step ? 'on' : ''} />
           ))}
         </div>
-      )}
-      <div className="onboarding__acts">
-        {step === 0 && <button type="button" className="btn btn--wide" onClick={() => setStep(1)}>{f.continue}</button>}
-        {step === 1 && (
-          <>
-            <button type="button" className="btn btn--wide" disabled={busy} onClick={() => void allowNotifications()}>{f.allowNotif}</button>
-            <button type="button" className="btn btn--text btn--wide" onClick={() => setStep(2)}>{t.onboarding.notNow}</button>
-          </>
-        )}
-        {step === 2 && (
-          <>
-            <button type="button" className="btn btn--wide" disabled={busy} onClick={() => void allowCalendar()}>{f.allowCal}</button>
-            <button type="button" className="btn btn--text btn--wide" onClick={() => void finish(false)}>{t.onboarding.notNow}</button>
-          </>
-        )}
+        <button type="button" className="btn" disabled={busy} onClick={page.run}>
+          {page.action}
+        </button>
+        <button type="button" className={`btn btn--plain${page.skip ? '' : ' hide'}`} disabled={!page.skip} onClick={page.skip ?? undefined}>
+          {t.onboarding.notNow}
+        </button>
       </div>
+    </div>
+  );
+}
+
+const [AMBER, GREEN, VIOLET] = SHIFT_PALETTE;
+
+/** Three shifts stepping down the board, like the app icon. */
+function ArtRota() {
+  const { t } = useI18n();
+  return (
+    <div className="ob-rota">
+      <p>
+        <b style={{ background: AMBER }}>
+          <Icon name="sunrise" />
+          {t.shiftDisplay.early}
+        </b>
+      </p>
+      <p>
+        <b style={{ background: GREEN }}>
+          <Icon name="sunset" />
+          {t.shiftDisplay.afternoon}
+        </b>
+      </p>
+      <p>
+        <b style={{ background: VIOLET }}>
+          <Icon name="moon" />
+          {t.shiftDisplay.night}
+        </b>
+        <i />
+      </p>
+    </div>
+  );
+}
+
+function ArtReminder() {
+  const { t } = useI18n();
+  return (
+    <div className="ob-note">
+      <div>
+        <ShiftTile icon="early" color={AMBER} size={42} />
+        <p>
+          <b>{fill(t.onboarding.art.soon, { title: t.shiftDisplay.early })}</b>
+          <span>{fill(t.calendar.range, { start: '06:00', end: '14:00' })}</span>
+        </p>
+      </div>
+      <i />
+    </div>
+  );
+}
+
+/** One of each: a shift, a block and a phone event, as they look in the day view. */
+function ArtPlans() {
+  const { t } = useI18n();
+  const a = t.onboarding.art;
+  return (
+    <div className="ob-plans">
+      <div className="s" style={{ ['--c' as string]: AMBER }}>
+        <i>
+          <Icon name="sunrise" />
+        </i>
+        <p>
+          <b className="syne">{t.shiftDisplay.early}</b>
+          <span>{a.yourShift}</span>
+        </p>
+      </div>
+      <p className="b" style={{ ['--c' as string]: CATEGORY_COLORS.lezione }}>
+        <b>{a.block}</b>
+        <span>{a.yourBlock}</span>
+      </p>
+      <p className="e">
+        <b>{a.event}</b>
+        <span>{a.phoneEvent}</span>
+      </p>
     </div>
   );
 }

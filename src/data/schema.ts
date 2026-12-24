@@ -17,9 +17,9 @@ export type ThemeSetting = 'system' | 'light' | 'dark';
 export type MonthStyle = 'compact' | 'detailed';
 
 /** Detailed month: a shift is a chip (`compact`), or colours the whole day with its icon (`full`). */
-export type MonthDetailedShift = 'compact' | 'full';
+export type MonthDetailedShift = 'name' | 'short';
 /** Compact month: a square per item (`dot`), or a thick bar per shift (`line`). */
-export type MonthCompactShift = 'dot' | 'line';
+export type MonthCompactShift = 'fill' | 'mark';
 
 /** Device-calendar options. Calendar ids are device-specific, so they are never exported. */
 export interface CalendarSettings {
@@ -77,18 +77,16 @@ export interface NotificationSettings {
 }
 
 /**
- * Home-screen icons: one per accent, plus an OLED version of each. The icon
- * follows the accent and the OLED setting (see iconKeyFor in app/theme.ts).
+ * Home-screen icons: one per accent. The icon follows the accent (see
+ * iconKeyFor in app/theme.ts).
  */
 export const ICON_BASE_KEYS = ['teal', 'lime', 'violet', 'apricot', 'amber', 'sage', 'pink', 'coral', 'periwinkle', 'chalk'] as const;
 export type IconBaseKey = (typeof ICON_BASE_KEYS)[number];
-export type AppIconKey = IconBaseKey | `${IconBaseKey}-oled`;
-export const APP_ICON_KEYS: AppIconKey[] = ICON_BASE_KEYS.flatMap((k) => [k, `${k}-oled` as const]);
+export type AppIconKey = IconBaseKey;
+export const APP_ICON_KEYS: readonly AppIconKey[] = ICON_BASE_KEYS;
 
 export interface Settings {
   theme: ThemeSetting;
-  /** Dark theme only: a pure black background (OLED screens). */
-  oled: boolean;
   /** Which days the summary covers (Settings › Summary). */
   summaryRange: SummaryRange;
   notifications: NotificationSettings;
@@ -129,7 +127,6 @@ export const DEFAULT_ACCENT = '#8FA8FF';
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
-  oled: false,
   summaryRange: DEFAULT_SUMMARY_RANGE,
   mode: 'local',
   pay: { hourlyRate: null, currency: '', overtimeAfterHours: null, overtimeMultiplier: 1.5 },
@@ -138,8 +135,8 @@ export const DEFAULT_SETTINGS: Settings = {
   locale: null,
   defaultView: 'day',
   monthStyle: 'compact',
-  monthDetailedShift: 'compact',
-  monthCompactShift: 'dot',
+  monthDetailedShift: 'name',
+  monthCompactShift: 'fill',
   customShiftColors: [],
   haptics: true,
   hideEmptyTips: false,

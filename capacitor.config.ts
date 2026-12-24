@@ -13,7 +13,7 @@ const config: CapacitorConfig = {
     LocalNotifications: {
       // Status-bar icon for reminders and notices (android/.../drawable/ic_stat_slate.xml)
       smallIcon: 'ic_stat_slate',
-      iconColor: '#6BB6A3',
+      iconColor: '#8FA8FF',
     },
     SplashScreen: {
       // src/native/app.ts hides it once the first screen has rendered

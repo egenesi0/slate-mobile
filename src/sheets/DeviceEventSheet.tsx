@@ -10,7 +10,8 @@ import { dateFromKey } from '../lib/recurrence';
 import type { DeviceEvent } from '../lib/types';
 import { formatTime } from '../lib/types';
 import { Dialog, Sheet } from '../ui/Sheet';
-import { Icon } from '../ui/icons';
+import { NameCard, TimeTiles } from '../ui/fields';
+import { Icon, type IconName } from '../ui/icons';
 import { useDeviceCalendar } from '../calendar/CalendarProvider';
 import { deleteDeviceEvent, deviceEventStart, updateDeviceEvent } from '../calendar/device';
 
@@ -28,7 +29,8 @@ export function DeviceEventSheet({ event, onClose }: { event: DeviceEvent | null
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
 
-  useEffect(() => {
+  /** Fills the fields from the event, dropping edits that were not saved. */
+  const reset = () => {
     if (!event) return;
     setEditing(false);
     setConfirm(false);
@@ -37,14 +39,15 @@ export function DeviceEventSheet({ event, onClose }: { event: DeviceEvent | null
     setNotes(event.notes);
     setStart(hhmm(event.start_hour, event.start_minute));
     setEnd(hhmm(event.end_hour, event.end_minute));
-  }, [event]);
+  };
+  useEffect(reset, [event]);
 
   if (!event) return null;
   const start0 = dateFromKey(event.startDate);
   const end0 = dateFromKey(event.endDate);
   const when = event.allDay
     ? `${event.startDate === event.endDate ? capitalize(formatDate(locale, start0, 'fullDay')) : formatDayRange(locale, start0, end0)}, ${t.calendar.allDay.toLowerCase()}`
-    : `${capitalize(formatDate(locale, start0, 'fullDay'))}, ${formatTime(event.start_hour, event.start_minute)}–${formatTime(event.end_hour, event.end_minute)}`;
+    : `${capitalize(formatDate(locale, start0, 'fullDay'))}, ${fill(t.calendar.range, { start: formatTime(event.start_hour, event.start_minute), end: formatTime(event.end_hour, event.end_minute) })}`;
   const canEdit = event.writable && !event.allDay;
   const canDelete = event.writable;
 
@@ -88,73 +91,82 @@ export function DeviceEventSheet({ event, onClose }: { event: DeviceEvent | null
     }
   };
 
+  const info = (icon: IconName, label: string, value: string) => (
+    <div className="info">
+      <Icon name={icon} />
+      <p>
+        <span>{label}</span>
+        <b>{value}</b>
+      </p>
+    </div>
+  );
+
   return (
-    <Sheet open onClose={onClose} title={t.calendar.deviceEvent} compact onConfirm={editing ? save : undefined} confirmLabel={editing ? t.common.save : undefined}>
-      <div className="pad-x devev" style={{ ['--c' as string]: event.color }}>
-        <span className="tag devev__cal">
-          <i className="hatch" />
-          {event.calendarName}
-          <span className="devev__src"> · {t.eventTags.device}</span>
-        </span>
-
-        {editing ? (
-          <>
-            <label className="fld fld--title">
-              <span className="fld__l">{t.blockModal.title}</span>
-              <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} maxLength={200} />
-            </label>
-            <div className="tiles">
-              <label className="tile">
-                <span className="label">{t.common.startTime}</span>
-                <span className="tile__v">{start}</span>
-                <input className="fld__overlay" type="time" value={start} step={300} onChange={(e) => { e.target.value && setStart(e.target.value); setError(''); }} />
-              </label>
-              <Icon name="chevronRight" className="dim" />
-              <label className="tile">
-                <span className="label">{t.common.endTime}</span>
-                <span className="tile__v">{end}</span>
-                <input className="fld__overlay" type="time" value={end} step={300} onChange={(e) => { e.target.value && setEnd(e.target.value); setError(''); }} />
-              </label>
-            </div>
-            <label className="fld pad-x" style={{ marginTop: 14 }}>
-              <span className="fld__l">{t.deviceEvent.notes}</span>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
-            </label>
-            {error && <p className="fld__err">{error}</p>}
-            <p className="note note--warn"><Icon name="info" />{t.eventTags.editSeries}</p>
-          </>
-        ) : (
-          <>
-            <h2 className="h-dialog">{event.title || '—'}</h2>
-            <div className="rows">
-              <div className="row"><Icon name="clock" /><span className="row__main"><span className="row__meta">{t.deviceEvent.when}</span>{when}</span></div>
-              {event.location && <div className="row"><Icon name="mapPin" /><span className="row__main"><span className="row__meta">{t.deviceEvent.location}</span>{event.location}</span></div>}
-              {event.notes && <div className="row"><Icon name="note" /><span className="row__main"><span className="row__meta">{t.deviceEvent.notes}</span><span className="pre">{event.notes}</span></span></div>}
-            </div>
-            <p className="note"><Icon name="info" />{canEdit ? t.eventTags.deviceEditable : t.deviceEvent.readOnly}</p>
-          </>
-        )}
-
-        {!editing && (canEdit || canDelete || isNative) && (
-          <div className="sheet__foot stack">
-            {canEdit && (
-              <button type="button" className="btn btn--wide" onClick={() => setEditing(true)}>
-                <Icon name="note" /> {t.eventTags.edit}
-              </button>
-            )}
-            {canDelete && (
-              <button type="button" className="btn btn--danger btn--wide" onClick={() => setConfirm(true)}>
-                <Icon name="trash" /> {t.eventTags.delete}
-              </button>
-            )}
-            {isNative && (
-              <button type="button" className="btn btn--ghost btn--wide" onClick={() => CapacitorCalendar.openCalendar({ date: start0.getTime() }).catch(() => {})}>
-                <Icon name="calendar" /> {t.deviceEvent.open}
-              </button>
-            )}
+    <Sheet open onClose={editing ? reset : onClose} title={editing ? t.eventTags.edit : t.calendar.deviceEvent} compact onConfirm={editing ? save : undefined} confirmLabel={editing ? t.common.save : undefined}>
+      {editing ? (
+        <>
+          <NameCard
+            label={t.blockModal.title}
+            value={title}
+            onChange={(v) => {
+              setTitle(v);
+              setError('');
+            }}
+            maxLength={200}
+            className="name--event"
+            error={error}
+          />
+          <TimeTiles
+            start={start}
+            end={end}
+            onStart={(v) => {
+              setStart(v);
+              setError('');
+            }}
+            onEnd={(v) => {
+              setEnd(v);
+              setError('');
+            }}
+          />
+          <textarea className="card notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder={t.deviceEvent.notes} aria-label={t.deviceEvent.notes} />
+          <p className="note note--c">{t.eventTags.editSeries}</p>
+        </>
+      ) : (
+        <>
+          <div className="name name--event">
+            <span className="name__t">
+              <span>{event.calendarName}</span>
+              <b className="syne">{event.title || '–'}</b>
+            </span>
           </div>
-        )}
-      </div>
+          <div className="card">
+            {info('clock', t.deviceEvent.when, when)}
+            {event.location && info('mapPin', t.deviceEvent.location, event.location)}
+            {event.notes && info('note', t.deviceEvent.notes, event.notes)}
+          </div>
+          {(canEdit || canDelete || isNative) && (
+            <div className="acts">
+              {canEdit && (
+                <button type="button" className="act act--accent" onClick={() => setEditing(true)}>
+                  {t.eventTags.edit}
+                </button>
+              )}
+              {isNative && (
+                <button type="button" className="act act--accent" onClick={() => CapacitorCalendar.openCalendar({ date: start0.getTime() }).catch(() => {})}>
+                  {t.deviceEvent.open}
+                </button>
+              )}
+              {canDelete && (
+                <button type="button" className="act act--danger" onClick={() => setConfirm(true)}>
+                  {t.eventTags.delete}
+                </button>
+              )}
+            </div>
+          )}
+          <p className="note note--c">{canEdit ? t.eventTags.deviceEditable : t.deviceEvent.readOnly}</p>
+          {error && <p className="err" role="alert">{error}</p>}
+        </>
+      )}
       <Dialog
         open={confirm}
         onClose={() => setConfirm(false)}

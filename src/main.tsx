@@ -1,7 +1,9 @@
 import './styles/fonts.css';
 import './styles/tokens.css';
-import './styles/app.css';
-import './styles/ios.css';
+import './styles/base.css';
+import './styles/calendar.css';
+import './styles/pages.css';
+import './styles/sheets.css';
 import './styles/android.css';
 import './native/platform';
 import { StrictMode } from 'react';

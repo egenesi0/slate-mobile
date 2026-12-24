@@ -33,6 +33,10 @@ export const it = {
     "altro": "Altro"
   },
   "colors": {
+    "green": "Verde",
+    "blue": "Blu",
+    "orange": "Arancione",
+    "grey": "Grigio",
     "apricot": "Albicocca",
     "sand": "Sabbia",
     "dune": "Duna",
@@ -57,12 +61,15 @@ export const it = {
     "agenda": "Agenda"
   },
   "nav": {
+    "menu": "Menu principale",
     "summary": "Riepilogo",
     "calendar": "Calendario",
     "shifts": "Turni",
     "settings": "Impostazioni"
   },
   "summary": {
+    "hours": "ore",
+    "workedPlanned": "Lavorate e previste, {range}",
     "title": "Riepilogo",
     "close": "Chiudi riepilogo",
     "thisWeek": "Questa settimana",
@@ -71,41 +78,55 @@ export const it = {
     "total": "Totale"
   },
   "calendar": {
+    "blocks": "Blocchi",
+    "now": "Adesso",
+    "untilLeft": "Fino alle {time}, mancano {left}",
+    "startsIn": "Inizia tra {left}",
+    "finished": "Finito",
+    "tomorrow": "Domani",
+    "inDays": "Tra {n} giorni",
+    "noShift": "Nessun turno",
+    "dayOff": "Giorno libero",
+    "nextShift": "Prossimo: {title}, {day} alle {time}",
+    "range": "{start} – {end}",
+    "paid": "{hours} pagate",
+    "toTime": "fino alle {time}",
+    "phoneEvent": "Evento del telefono",
+    "nothingPlanned": "Niente in programma",
+    "nothingHint": "Aggiungi uno dei tuoi turni, o un blocco per studio, lavoro o lezione.",
+    "addToDay": "Aggiungi a questo giorno",
+    "fromToday": "Da oggi, {date}",
+    "hoursShort": "h",
     "previous": "Precedente",
     "next": "Successivo",
     "view": "Vista",
     "today": "Oggi",
     "addAt": "Aggiungi alle {time}",
-    "openDate": "Apri {date}",
     "openDay": "Apri giorno",
     "more": "+{count} altri",
     "emptyDay": "Nessun turno o blocco in questo giorno.",
-    "emptyMonth": "Nessun blocco o turno questo mese. Tocca un giorno per aggiungerne uno.",
     "recurring": "ricorrente",
     "allDay": "Tutto il giorno",
     "shiftLabel": "Turno {title}",
     "deviceEvent": "Evento del calendario",
-    "emptyWeekTitle": "Settimana libera",
-    "emptyWeekHint": "Tocca un'ora nella griglia, oppure il +, per aggiungere un blocco o un turno.",
     "add": "Aggiungi blocco o turno",
     "daysCount": "{count} giorni",
-    "emptyWeekTitleBefore": "Settimana",
-    "emptyWeekTitleAccent": "libera.",
     "newEvent": "Nuovo blocco",
-    "emptyWeekLede": "Nessun blocco questa settimana. Tocca un'ora vuota per aggiungerne uno.",
     "createShift": "Crea un turno",
-    "dontShowAgain": "Non mostrare più",
     "weekTag": "Settimana {n}, {range}"
   },
   "create": {
-    "whatToAdd": "Cosa vuoi aggiungere?",
-    "addShift": "Aggiungi un turno",
     "eventHint": "Studio, lavoro, lezione o altro",
-    "shiftHint": "Inserisci uno dei tuoi turni in questo giorno",
-    "noShifts": "Non hai ancora creato nessun turno. Creane uno per inserirlo in questo giorno.",
-    "newShift": "Nuovo turno"
+    "newShift": "Nuovo turno",
+    "shiftHint": "Lo salvi una volta, lo metti quando vuoi",
+    "onThisDay": "In questo giorno",
+    "emptyTitle": "Ancora nessun turno",
+    "emptyHint": "Salvane uno e lo avrai a un tocco in ogni giorno.",
+    "placeRotation": "Inserisci una rotazione",
+    "rotationHint": "Uno schema di turni che si ripete"
   },
   "blockModal": {
+    "keep": "Non eliminare",
     "editTitle": "Modifica blocco",
     "newTitle": "Nuovo blocco",
     "title": "Titolo",
@@ -120,7 +141,6 @@ export const it = {
     "repeatEnd": "Fine ripetizione",
     "never": "Mai",
     "until": "Fino al",
-    "repeatEndDate": "Data di fine ripetizione",
     "deleteWhat": "Cosa vuoi eliminare?",
     "deleteCurrent": "Solo questo blocco",
     "deleteFollowing": "Questo e i seguenti",
@@ -144,11 +164,13 @@ export const it = {
     "overnight": "Il turno termina il giorno successivo.",
     "appliesEverywhere": "Le modifiche valgono per tutti i giorni in cui questo turno è inserito.",
     "removeFrom": "Rimuovi da {day}",
-    "thisDay": "questo giorno",
     "confirmDelete": "Eliminare il turno “{title}”? Verrà tolto da tutti i giorni in cui è inserito e non si può annullare.",
     "deleteShift": "Elimina turno"
   },
   "breaks": {
+    "paid": "Tempo pagato",
+    "less": "Meno",
+    "more": "Più",
     "label": "Pausa non retribuita",
     "hint": "Minuti che non contano come ore lavorate né come paga.",
     "withBreak": "pausa {minutes} min",
@@ -156,6 +178,9 @@ export const it = {
     "excluded": "Pause escluse: {minutes}"
   },
   "rotation": {
+    "place": "Inserisci {n} turni",
+    "placeOne": "Inserisci 1 turno",
+    "worked": "{n} giorni, {worked} di lavoro",
     "pattern": "Schema dei giorni",
     "section": "Rotazioni",
     "intro": "Una rotazione ripete uno schema di turni, per esempio due mattine, due notti, quattro di riposo.",
@@ -249,12 +274,11 @@ export const it = {
     "flexible": "Flessibile",
     "detailedTitle": "Turni nella vista mensile dettagliata",
     "compactTitle": "Turni nella vista mensile compatta",
-    "detailedCompact": "Compatta",
-    "detailedFull": "Completa",
-    "compactDot": "Punto",
-    "compactLine": "Linea",
-    "detailedHint": "Compatta mostra titolo e orari. Completa colora tutto il giorno con il colore del turno e mostra la sua icona; gli eventi del giorno sono nascosti.",
-    "compactHint": "Punto mostra un piccolo quadrato per turno. Linea disegna una barra spessa del colore del turno in fondo al giorno.",
+    "monthHint": "Compatta colora ogni giorno. Dettagliata scrive cosa c’è.",
+    "detailedShort": "Nome breve",
+    "detailedName": "Nome intero",
+    "compactFill": "Giorno colorato",
+    "compactMark": "Punto",
   },
   "settingsPages": {
     "appearance": {"title": "Aspetto", "short": "Tema, colore, icona e viste", "lede": "Tema, colore d’accento, icona e viste di Slate. Salvato su questo dispositivo."},
@@ -293,6 +317,7 @@ export const it = {
     "donateBody": "Slate è gratis e senza pubblicità. Se ti è utile, offri un caffè allo sviluppatore su Ko-fi."
   },
   "appIcon": {
+    "follows": "Segue il colore d’accento",
     "label": "Icona dell’app",
     "hint": "Cambia l’icona nella schermata Home. I tuoi dati non cambiano.",
     "warnTitle": "Cambiare l’icona?",
@@ -311,7 +336,6 @@ export const it = {
     "change": "Cambia",
     "addReport": "Aggiungi report",
     "reports": "Report",
-    "noReports": "Aggiungi un report per vederne i numeri qui.",
     "pickReport": "Aggiungi report",
     "reportHours": "Ore per turno",
     "reportHoursHint": "Ore pagate per ogni turno",
@@ -393,18 +417,14 @@ export const it = {
     "dontShow": "Non mostrare più"
   },
   "shiftsView": {
-    "intro": "Crea qui i tuoi turni, poi inseriscili nei giorni dal calendario.",
+    "paidHours": "Ore pagate",
+    "emptyHint": "Salva un turno una volta, poi mettilo su qualsiasi giorno con un tocco.",
     "loadError": "Non è stato possibile caricare o salvare i turni: {error}",
     "empty": "Non hai ancora nessun turno.",
     "createFirst": "Crea il primo turno",
     "nextDay": "(giorno dopo)",
     "title": "Turni",
-    "tag": "Turni · {count} salvati",
-    "titleBefore": "I tuoi",
-    "titleAccent": "turni.",
-    "inMonth": "A {month}",
-    "hours": "Ore di turno (mese)",
-    "howToPlace": "Per inserire un turno, tocca un'ora vuota nel calendario e scegli «Turno»."
+    "inMonth": "A {month}"
   },
   "settings": {
     "title": "Impostazioni",
@@ -412,14 +432,11 @@ export const it = {
     "themeLight": "Chiaro",
     "themeDark": "Scuro",
     "themeSystem": "Sistema",
-    "oled": "Nero OLED",
-    "oledHint": "Sfondo nero puro nel tema scuro.",
     "widgets": "Widget",
     "widgetsSoon": "In arrivo",
-    "viewSettings": "Impostazioni vista",
+    "viewSettings": "Viste",
     "accent": "Colore principale",
     "customColor": "Colore personalizzato",
-    "accentHint": "Vale per pulsanti, selezioni e il giorno di oggi in tutta l'app, su questo dispositivo.",
     "defaultView": "Vista predefinita",
     "monthStyle": "Vista del mese",
     "monthCompact": "Compatta",
@@ -454,7 +471,7 @@ export const it = {
     "legalTerms": "Termini di servizio",
     "legalPrivacy": "Informativa sulla privacy",
     "legalWebsite": "Sito web",
-    "fonts": "Caratteri: Syne e DM Mono (SIL Open Font License)",
+    "fonts": "Carattere: Syne (SIL Open Font License)",
     "loadProblem": "I dati salvati non si potevano leggere. Ne è stata conservata una copia e l'app è ripartita da zero.",
     "tag": "Su questo dispositivo",
     "backup": "Backup",
@@ -473,55 +490,20 @@ export const it = {
     "open": "Apri in Calendario"
   },
   "settingsGroups": {
-    "permissions": "Permessi",
-    "work": "Lavoro",
     "data": "Dati"
   },
   "onboarding": {
-    "tag": "Benvenuto",
-    "titleBefore": "La tua settimana,",
-    "titleAccent": "a blocchi.",
-    "lede": "Organizza studio, lavoro e lezioni in una griglia visiva. Tutto resta su questo telefono: niente account, niente cloud.",
-    "points": [
-      {
-        "name": "I tuoi calendari, accanto",
-        "text": "Gli eventi del telefono appaiono tratteggiati tra i blocchi."
-      },
-      {
-        "name": "Copia i blocchi, se vuoi",
-        "text": "Slate può scriverli in un calendario «Slate»."
-      },
-      {
-        "name": "Tutto resta qui",
-        "text": "Nessun account. I dati restano sul telefono."
-      }
-    ],
-    "start": "Inizia",
-    "calTag": "Calendari",
-    "calTitleBefore": "I tuoi impegni,",
-    "calTitleAccent": "insieme.",
-    "calLede": "Slate può mostrare gli eventi dei calendari del telefono accanto ai tuoi blocchi, e copiare i blocchi in un calendario. Il telefono ti chiederà il permesso; puoi cambiare idea quando vuoi dalle Impostazioni.",
-    "connect": "Collega il calendario",
+    "skip": "Salta",
+    "continue": "Continua",
     "notNow": "Non ora",
-    "step": "Primo avvio",
-    "flow": {
-      "skip": "Salta",
-      "continue": "Continua",
-      "w1Title": "La tua settimana,",
-      "w1Accent": "in blocchi.",
-      "w1Lede": "Studio, lavoro e lezioni su un'unica linea del tempo. I tuoi dati restano su questo telefono.",
-      "w1a": "Blocchi e turni nello stesso giorno",
-      "w1b": "Un promemoria prima di ogni blocco",
-      "w1c": "Niente viene inviato a un server",
-      "n1Title": "Un avviso prima",
-      "n1Accent": "di ogni blocco.",
-      "n1Lede": "Slate può ricordarti qualche minuto prima un blocco di studio, un turno o una lezione. I promemoria sono programmati su questo telefono e non vengono mai inviati da un server.",
-      "allowNotif": "Consenti notifiche",
-      "c1Title": "Gli altri",
-      "c1Accent": "calendari, anche.",
-      "c1Lede": "Slate può mostrare gli eventi dei calendari di questo telefono accanto ai tuoi blocchi, e copiare i blocchi in un calendario chiamato Slate. Non viene caricato nulla.",
-      "allowCal": "Consenti accesso ai calendari"
-    }
+    "welcome": "I tuoi turni e la tua settimana in un’unica vista. Nessun account: tutto resta su questo telefono.",
+    "notifyTitle": "Un avviso prima",
+    "notify": "Slate può avvisarti prima di ogni turno e blocco. I promemoria sono impostati su questo telefono, mai inviati da un server.",
+    "allowNotifications": "Consenti notifiche",
+    "calendarTitle": "Tutti i tuoi impegni",
+    "calendar": "Vedi gli eventi dei calendari di questo telefono accanto ai tuoi turni. Non viene caricato nulla.",
+    "allowCalendar": "Consenti accesso ai calendari",
+    "art": {"soon": "{title} tra 30 minuti", "yourShift": "Il tuo turno", "yourBlock": "Il tuo blocco", "phoneEvent": "Dal calendario del telefono", "block": "Statistica", "event": "Cena"}
   },
   "calendarSync": {
     "title": "Calendari del telefono",
@@ -537,7 +519,6 @@ export const it = {
     "statusDenied": "Negato",
     "deniedHint": "Hai negato l'accesso ai calendari. Per attivarlo apri le Impostazioni del telefono, scegli Slate e consenti l'accesso ai calendari.",
     "writeOnlyHint": "Con l'accesso in sola scrittura Slate può aggiungere i blocchi al calendario ma non leggere gli eventi. Per vederli in Slate, consenti l'accesso completo dalle Impostazioni del telefono.",
-    "showEvents": "Mostra gli eventi in Slate",
     "visible": "Calendari mostrati",
     "noCalendars": "Nessun calendario trovato sul telefono.",
     "readOnly": "Sola lettura",
@@ -563,8 +544,6 @@ export const it = {
     "countOf": "{n} di {total}",
     "footer": "Nulla lascia il telefono: Slate legge e scrive solo i calendari di questo dispositivo.",
     "onPhone": "Sul telefono",
-    "pickerBefore": "Cosa",
-    "pickerAccent": "mostrare.",
     "pickerLede": "Gli eventi di questi calendari compaiono accanto ai tuoi blocchi, tratteggiati. Si modificano nell'app Calendario.",
     "slateHidden": "Destinazione dei blocchi, nascosto qui per non vederli due volte",
     "pickerTitle": "Calendari da mostrare"

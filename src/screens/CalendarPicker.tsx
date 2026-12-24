@@ -1,5 +1,4 @@
-// Settings › Calendars shown (mockup 06c): grouped by account, checkmark
-// (iOS) / checkbox (Android). Slate's own push target is listed apart and
+// Settings › Calendars shown: grouped by account, with a check. Slate's own push target is listed apart and
 // never shown, so blocks don't appear twice.
 
 import { repo, useSettings } from '../app/store';
@@ -8,6 +7,7 @@ import { useDeviceCalendar } from '../calendar/CalendarProvider';
 import { haptics } from '../native/platform';
 import { Group, Row } from '../ui/controls';
 import { Icon } from '../ui/icons';
+import { BackBar } from '../ui/page';
 
 export function CalendarPicker({ onBack }: { onBack: () => void }) {
   const { t } = useI18n();
@@ -30,21 +30,13 @@ export function CalendarPicker({ onBack }: { onBack: () => void }) {
   const slate = calendars.find((c) => c.id === slateCalendarId);
 
   return (
-    <div className="screen page page--grouped">
-      <div className="page__bar page__bar--back">
-        <button type="button" className="gbtn back" onClick={onBack}>
-          <Icon name="chevronLeft" /> <span>{t.settings.title}</span>
-        </button>
-      </div>
-      <header className="page__head">
-        <h1 className="h-page">{t.calendarSync.pickerTitle}</h1>
-        <p className="lede">{t.calendarSync.pickerLede}</p>
-      </header>
-      {shown.length === 0 && <p className="lede pad-x">{t.calendarSync.noCalendars}</p>}
+    <div className="page page--sub">
+      <BackBar title={t.calendarSync.pickerTitle} backLabel={t.common.back} onBack={onBack} />
+      <p className="note note--c">{shown.length === 0 ? t.calendarSync.noCalendars : t.calendarSync.pickerLede}</p>
       {[...groups.entries()].map(([account, list]) => (
         <Group key={account} label={account}>
           {list.map((c) => (
-            <Row key={c.id} name={<span className="calrow"><i className="hatchsq" style={{ ['--c' as string]: c.color }} />{c.name}</span>} hint={c.writable ? undefined : t.calendarSync.readOnly} onClick={() => toggle(c.id)}>
+            <Row key={c.id} name={<span className="calrow"><i className="sq" style={{ ['--c' as string]: c.color }} />{c.name}</span>} hint={c.writable ? undefined : t.calendarSync.readOnly} onClick={() => toggle(c.id)}>
               <span className={`checkmark${selected.has(c.id) ? ' on' : ''}`} role="checkbox" aria-checked={selected.has(c.id)}>
                 <Icon name="check" />
               </span>
@@ -54,7 +46,7 @@ export function CalendarPicker({ onBack }: { onBack: () => void }) {
       ))}
       {slate && (
         <Group label={t.calendarSync.onPhone}>
-          <Row name={<span className="calrow"><i className="solidsq" style={{ ['--c' as string]: slate.color }} />{slate.name}</span>} hint={t.calendarSync.slateHidden} />
+          <Row name={<span className="calrow"><i className="sq" style={{ ['--c' as string]: slate.color }} />{slate.name}</span>} hint={t.calendarSync.slateHidden} />
         </Group>
       )}
     </div>

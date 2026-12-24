@@ -1,14 +1,15 @@
-// Adds a shift colour without the system colour picker: a fixed grid of hues in
-// three tones. Tapping a chip previews it; Save returns it to the shift form,
-// which keeps it in Settings as a custom colour.
+// Picks a colour of one's own without the system colour picker: a fixed grid of
+// hues in four tones. Tapping one previews it; Save returns it to the caller.
 
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { Sheet } from '../ui/Sheet';
+import { Icon } from '../ui/icons';
+import { textOn } from '../lib/shiftIcons';
 import { haptics } from '../native/platform';
 
 const HUES = 12;
-const TONES = [0.35, 0.55, 0.75]; // lightness of each row
+const TONES = [0.45, 0.58, 0.7, 0.82]; // lightness of each row
 
 /** HSL to a #RRGGBB string. */
 export function hslToHex(h: number, s: number, l: number): string {
@@ -31,37 +32,36 @@ export function ColourPickerSheet({ open, onSave, onClose }: { open: boolean; on
 
   return (
     <Sheet open={open} onClose={onClose} title={t.colourPicker.title} compact>
-      <div className="pad-x stack">
-        <div className="colour-preview" style={{ ['--c' as string]: chosen }} aria-hidden="true" />
-        <div className="colour-grid" role="radiogroup" aria-label={t.colourPicker.title}>
-          {GRID.map((hex) => (
-            <button
-              key={hex}
-              type="button"
-              role="radio"
-              aria-checked={hex === chosen}
-              aria-label={hex}
-              className={`colour-chip${hex === chosen ? ' sel' : ''}`}
-              style={{ ['--c' as string]: hex }}
-              onClick={() => {
-                haptics.tick();
-                setChosen(hex);
-              }}
-            />
-          ))}
-        </div>
-        <p className="note">{t.colourPicker.hint}</p>
-        <button
-          type="button"
-          className="btn btn--wide"
-          onClick={() => {
-            haptics.light();
-            onSave(chosen);
-          }}
-        >
-          {t.colourPicker.save}
-        </button>
+      <div className="colour-preview" style={{ background: chosen }} aria-hidden="true" />
+      <div className="card colour-grid" role="radiogroup" aria-label={t.colourPicker.title}>
+        {GRID.map((hex) => (
+          <button
+            key={hex}
+            type="button"
+            role="radio"
+            aria-checked={hex === chosen}
+            aria-label={hex}
+            className="sw"
+            style={{ ['--c' as string]: hex, color: textOn(hex) }}
+            onClick={() => {
+              haptics.tick();
+              setChosen(hex);
+            }}
+          >
+            {hex === chosen && <Icon name="check" />}
+          </button>
+        ))}
       </div>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => {
+          haptics.light();
+          onSave(chosen);
+        }}
+      >
+        {t.colourPicker.save}
+      </button>
     </Sheet>
   );
 }

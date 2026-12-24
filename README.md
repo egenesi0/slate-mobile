@@ -44,7 +44,7 @@ npm ci
 - `android/`, `ios/` — generated native projects (committed)
 - `docs/calendar-sync.md` — plugin choice, how blocks map to device events, gaps per platform
 - `docs/IOS-TODO.md` — what's needed to build and test on iOS
-- `docs/mockups/`, `docs/design-notes.md` — design renders and spec the UI follows
+- `docs/design-notes.md` — the design the UI follows; `docs/mockups/` has the renders from before the redesign
 - `docs/screenshots/` — Android emulator screenshots
 
 ## Plans and comparisons

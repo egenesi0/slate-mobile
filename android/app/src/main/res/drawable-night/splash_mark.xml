@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ splash icon: the pencil-and-squares artwork (scripts/make-assets.mjs),
-     centred in the 108dp icon box (only the middle 72dp circle is shown). -->
+<!-- Splash icon, dark theme. Written by scripts/make-assets.mjs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="1024" android:viewportHeight="1024">
-    <group android:scaleX="0.7" android:scaleY="0.7" android:translateX="153.6" android:translateY="153.6">
-        <path android:fillColor="#8CC4EC" android:pathData="M353,317H570A38,38 0 0 1 608,355V572A38,38 0 0 1 570,610H353A38,38 0 0 1 315,572V355A38,38 0 0 1 353,317Z" />
-        <path android:fillColor="#6E8FE0" android:fillAlpha="0.9" android:pathData="M455,418H672A38,38 0 0 1 710,456V673A38,38 0 0 1 672,711H455A38,38 0 0 1 417,673V456A38,38 0 0 1 455,418Z" />
-        <path android:fillColor="#3D5A80" android:pathData="M354.4,621.6L407.6,675.9L331.1,697.8Z" />
-        <path android:fillColor="#3D5A80" android:pathData="M331.1,697.8L340.5,676L353.1,688.8Z" />
-        <path android:fillColor="#3D5A80" android:pathData="M354.4,621.6L652.5,328.7L705.8,382.9L407.6,675.9Z" />
-        <path android:fillColor="#6B8AB0" android:pathData="M652.5,328.7L662.5,318.9L715.8,373.1L705.8,382.9Z" />
-        <path android:fillColor="#CC5A4E" android:pathData="M662.5,318.9L720.3,262.1L773.5,316.3L715.8,373.1Z" />
+    <group android:scaleX="0.6" android:scaleY="0.6" android:translateX="204.8" android:translateY="204.8">
+        <path android:fillColor="#8FA8FF" android:pathData="M504,236h216a80,80 0 0 1 0,160h-216a80,80 0 0 1 0,-160zM404,432h216a80,80 0 0 1 0,160h-216a80,80 0 0 1 0,-160zM304,628h216a80,80 0 0 1 0,160h-216a80,80 0 0 1 0,-160zM720,628a80,80 0 0 1 0,160a80,80 0 0 1 0,-160z" />
     </group>
 </vector>

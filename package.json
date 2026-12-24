@@ -13,7 +13,7 @@
     "sync": "npm run build && npx cap sync",
     "android": "npm run sync && npx cap open android",
     "ios": "npm run sync && npx cap open ios",
-    "assets": "node scripts/make-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#6BB6A3' --iconBackgroundColorDark '#6BB6A3' --splashBackgroundColor '#F4F6FA' --splashBackgroundColorDark '#0E1320'"
+    "assets": "node scripts/make-assets.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
@@ -34,7 +34,6 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.2",
     "@types/node": "^22.10.0",
     "@types/react": "^19.3.0",

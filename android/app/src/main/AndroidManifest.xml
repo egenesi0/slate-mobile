@@ -18,11 +18,13 @@
 
         <!-- The home-screen icon. Exactly one of these is enabled as the LAUNCHER entry;
              AppIconPlugin (Android) switches it when the user picks an icon in Settings.
-             Teal is the default. -->
+             Periwinkle is the default. The *Oled entries are from versions that had a second set
+             of icons: they stay, with the standard icons, so a phone that used one keeps its
+             launcher entry until Slate next opens and moves it to the standard one. -->
         <activity-alias
             android:name=".LauncherTeal"
             android:targetActivity=".MainActivity"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_teal"
             android:label="@string/app_name">
@@ -36,7 +38,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_teal_oled"
+            android:icon="@mipmap/ic_launcher_teal"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -60,7 +62,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_lime_oled"
+            android:icon="@mipmap/ic_launcher_lime"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -84,7 +86,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_violet_oled"
+            android:icon="@mipmap/ic_launcher_violet"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -108,7 +110,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_apricot_oled"
+            android:icon="@mipmap/ic_launcher_apricot"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -132,7 +134,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_amber_oled"
+            android:icon="@mipmap/ic_launcher_amber"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -156,7 +158,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_sage_oled"
+            android:icon="@mipmap/ic_launcher_sage"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -180,7 +182,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_pink_oled"
+            android:icon="@mipmap/ic_launcher_pink"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -204,7 +206,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_coral_oled"
+            android:icon="@mipmap/ic_launcher_coral"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -214,7 +216,7 @@
         <activity-alias
             android:name=".LauncherPeriwinkle"
             android:targetActivity=".MainActivity"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_periwinkle"
             android:label="@string/app_name">
@@ -228,7 +230,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_periwinkle_oled"
+            android:icon="@mipmap/ic_launcher_periwinkle"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -252,7 +254,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_chalk_oled"
+            android:icon="@mipmap/ic_launcher_chalk"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
