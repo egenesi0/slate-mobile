@@ -130,6 +130,8 @@ button.irow:active { background: var(--card2); }
 .scrim { position: absolute; inset: 0; background: var(--scrim); }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: calc(100% - var(--st) - 12px); display: flex; flex-direction: column; border-radius: 34px 34px 0 0; background: var(--sheet); box-shadow: 0 -10px 40px rgba(0,0,0,.25); will-change: transform; }
 .sheet::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 90px; background: inherit; }
+/* It takes the focus when it opens, for screen readers: no ring round it */
+.sheet:focus-visible { outline: none; }
 .sheet__top { flex: none; padding: 8px 16px 10px; touch-action: none; }
 .sheet__grab { width: 38px; height: 5px; border-radius: 3px; margin: 0 auto 6px; background: var(--grab); }
 .sheet__bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; min-height: 44px; }

@@ -34,6 +34,11 @@
 [data-look="ios"] .page--sub .backbar { top: calc(var(--st) + var(--bar-top)); }
 [data-look="ios"] .head .round { position: relative; z-index: 6; }
 
+/* Under the view switch the days fade out instead of being cut */
+[data-look="ios"] .cal__pager { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px); mask-image: linear-gradient(to bottom, transparent, #000 12px); }
+[data-look="ios"] .cal__page { padding-top: 12px; }
+[data-look="ios"] .cal__top { padding-bottom: 2px; }
+
 /* Glass drawn by the page, before iOS 26 */
 [data-look="ios"] .tabbar, [data-look="ios"] .round:not(.round--accent) { box-shadow: var(--rim), var(--shadow); -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%); }
 [data-look="ios"] .tabbar__item.active { background: color-mix(in srgb, var(--text) 10%, transparent); }
