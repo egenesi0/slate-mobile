@@ -10,7 +10,10 @@ final class GlassTaps: XCTestCase {
         continueAfterFailure = false
         app.launchEnvironment["SLATE_DATA"] = ProcessInfo.processInfo.environment["SLATE_DATA"] ?? ""
         app.launch()
-        XCTAssertTrue(tab("Calendar").waitForExistence(timeout: patience), "no native tab bar")
+        // The first start takes minutes on a slow machine, and the app takes no touches
+        // until its launch screen has gone. From there on every tap must work at once.
+        XCTAssertTrue(tab("Calendar").waitForExistence(timeout: 180), "no native tab bar")
+        XCTAssertTrue(becomes("exists == false", app.images["Splash"], within: 120), "the launch screen stayed")
     }
 
     private func tab(_ name: String) -> XCUIElement { app.tabBars.buttons[name] }
@@ -36,21 +39,6 @@ final class GlassTaps: XCTestCase {
         add(shot)
     }
 
-    /// The app takes no touches until its launch screen has faded, a while on a slow
-    /// machine: only this first tap may need another go. All the others must work at once.
-    private func firstTap(_ name: String) {
-        let start = Date()
-        for attempt in 1...8 {
-            tab(name).tap()
-            if becomes("isSelected == true", tab(name), within: 5) {
-                print("FIRST TAP: worked at attempt \(attempt), after \(Int(Date().timeIntervalSince(start))) s")
-                return
-            }
-            picture("lost-tap-\(attempt)")
-        }
-        XCTFail("\(name) never took the tap")
-    }
-
     /// The keyboard must not push the sheet up under the status bar.
     private func underTheClock(line: UInt = #line) {
         XCTAssertTrue(becomes("exists == true", app.keyboards.firstMatch), "no keyboard", line: line)
@@ -59,7 +47,7 @@ final class GlassTaps: XCTestCase {
 
     func testBars() {
         // Tabs
-        firstTap("Shifts")
+        tab("Shifts").tap()
         see(text("Ward rota"), "the Shifts tab")
         picture("shifts")
 
