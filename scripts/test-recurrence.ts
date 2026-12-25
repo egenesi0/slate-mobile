@@ -16,6 +16,7 @@ import {
   getSeriesOccurrenceDates,
   getSeriesOccurrenceWeekOffsets,
   isWeekOffsetInSeries,
+  type SeriesLike,
   keyFromDate,
   storedOffsetFromView,
   viewOffsetFromStored,
@@ -98,6 +99,10 @@ check('weekly series as shown', before.shownWeekly, [
 ]);
 check('series is in week 152 (2 Dec)', isWeekOffsetInSeries(weekly, 152), true);
 check('series is not in week 154 (ended)', isWeekOffsetInSeries(weekly, 154), false);
+const edited: SeriesLike = { ...weekly };
+isWeekOffsetInSeries(edited, 154);
+edited.recurrence_end_date = null;
+check('an edited series is worked out again', isWeekOffsetInSeries(edited, 154), true);
 check('a plain event has one occurrence', getSeriesOccurrenceDates({ week_offset: 149, day_of_week: 1 }).length, 1);
 
 for (const [clock, viewOffset] of [['2026-11-16', -1], ['2026-11-23', -2], ['2027-03-29', -20]] as const) {

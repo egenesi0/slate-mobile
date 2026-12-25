@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Redraws the widgets when time has moved on: the alarm of WidgetUpdater, a new clock, time zone or language, an app update. */
+/** Redraws the widgets when time has moved on: the alarm of WidgetUpdater, a new clock or time zone, an app update. The words come from the app, so a new phone language shows when Slate is next opened. */
 public class WidgetRefreshReceiver extends BroadcastReceiver {
 
     static final String ACTION_REFRESH = "com.egenesio.slate.widget.REFRESH";

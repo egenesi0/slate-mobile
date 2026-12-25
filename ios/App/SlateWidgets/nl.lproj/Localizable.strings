@@ -23,7 +23,6 @@
 "text.tomorrow" = "Morgen";
 "text.dayOff" = "Vrije dag";
 "text.range" = "{start} – {end}";
-"text.untilLeft" = "Tot {time}, nog {left}";
 "text.allDay" = "Hele dag";
 "text.nothing" = "Niets gepland";
 "text.until" = "Tot {time}";

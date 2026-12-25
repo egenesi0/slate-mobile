@@ -88,6 +88,12 @@ struct Checks {
         check("today in the week", today.week.map { $0.isToday }, [false, false, true, false, false, false, false])
         check("Sunday is the last day", model(en, 6, 10).week.map { $0.number }, [30, 1, 2, 3, 4, 5, 6])
         check("Sunday is empty", today.week[6].items.count, 0)
+        check("a day off says so", today.week[6].note, "Off")
+        check("a day with a time has its line", today.week[2].note, nil)
+        var birthday = en
+        birthday.days["2026-12-06"] = birthday.days["2026-12-03"]?.filter { $0.span == nil }
+        let party = WidgetModel(snapshot: birthday, now: date(2026, 12, 2, 10), calendar: calendar)
+        check("an all-day event is named", party?.week[6].note, birthday.days["2026-12-06"]?.first?.name)
     }
 
     private mutating func totals() {
@@ -117,9 +123,8 @@ struct Checks {
         check("month in Italian", italian.month.name, "Dicembre")
         check("until in Japanese", model(ja, 2, 10).nextLine, "14:00まで")
         check("month in Japanese", model(ja, 2, 10).month.name, "12月")
-        check("lengths", [216, 180, 36].map { WidgetModel.length($0) }, ["3h 36", "3h", "36 min"])
         check("one decimal, half up", [15, 435, 20].map { model(en, 2, 10).decimal($0) }, ["0.3", "7.3", "0.3"])
-        check("spoken", model(en, 2, 10, 24).summary(.next), "Now: Morning. Until 14:00, 3h 36 left.")
+        check("spoken", model(en, 2, 10, 24).summary(.next), "Now: Morning. Until 14:00.")
         for kind in WidgetKind.allCases {
             let all = [en, it, ja].map { model($0, 2, 10, 24).summary(kind) }
             check("no placeholder is spoken (\(kind.rawValue))", all.contains { $0.contains("{") || $0.isEmpty }, false)

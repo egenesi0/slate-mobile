@@ -37,6 +37,8 @@
 		0AB02B4767FD0B98696325CC /* Syne-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 28420A1E059B203B082DA4C7 /* Syne-ExtraBold.ttf */; };
 		53C6432B8CE27B9FFE4E5F9C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = EF469223B469303E447541A5 /* Localizable.strings */; };
 		EBED7B3085C39E99A3EBE027 /* SlateWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7DA2B2897EE2A94C5A076177 /* SlateWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A1D0C0DE5A1E000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1D0C0DE5A1E000000000001 /* PrivacyInfo.xcprivacy */; };
+		A1D0C0DE5A1E000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1D0C0DE5A1E000000000003 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -104,6 +106,8 @@
 		AC56005D6A93DD6164F9E603 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D5068CE6FB1BE88B590FF838 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		7DA2B2897EE2A94C5A076177 /* SlateWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SlateWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1D0C0DE5A1E000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A1D0C0DE5A1E000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +162,7 @@
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
 				17B800D84316B31F5AEC50A7 /* App.entitlements */,
+				A1D0C0DE5A1E000000000001 /* PrivacyInfo.xcprivacy */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
@@ -185,6 +190,7 @@
 				EF469223B469303E447541A5 /* Localizable.strings */,
 				75AEE79A53720B45393E8682 /* Info.plist */,
 				329762481994DE531E6F2CB5 /* SlateWidgets.entitlements */,
+				A1D0C0DE5A1E000000000003 /* PrivacyInfo.xcprivacy */,
 			);
 			path = SlateWidgets;
 			sourceTree = "<group>";
@@ -293,6 +299,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
+				A1D0C0DE5A1E000000000002 /* PrivacyInfo.xcprivacy in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
@@ -306,6 +313,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E7FF3E5DA7AB0B90C2BECDE6 /* Syne-Bold.ttf in Resources */,
+				A1D0C0DE5A1E000000000004 /* PrivacyInfo.xcprivacy in Resources */,
 				0AB02B4767FD0B98696325CC /* Syne-ExtraBold.ttf in Resources */,
 				53C6432B8CE27B9FFE4E5F9C /* Localizable.strings in Resources */,
 			);

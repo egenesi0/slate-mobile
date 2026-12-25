@@ -1,5 +1,6 @@
 # Builds the iOS app on a macOS runner (public repos get these minutes free).
-# The app is not signed: the IPA is for AltStore, which signs it on the user's device.
+# The app is signed ad hoc, only so that it carries its App Group: the IPA is for
+# AltStore, which signs it again on the user's device.
 name: iOS build
 
 on:
@@ -82,18 +83,39 @@ jobs:
             -sdk iphoneos -arch arm64 CODE_SIGNING_ALLOWED=NO \
             SWIFT_ENABLE_EXPLICIT_MODULES=NO build
 
-      - name: Package an unsigned IPA
+      # AltStore reads the wanted App Group from the signature; without it the widgets stay empty.
+      - name: Put the entitlements on the app
         run: |
-          APP=$(find ios/App/build -name "App.app" -path "*Release-iphoneos*" | head -1)
+          APP=$(find "$PWD/ios/App/build" -name "App.app" -path "*Release-iphoneos*" | head -1)
           test -n "$APP"
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          if [ -d "$APP/Frameworks" ]; then
+            for f in "$APP"/Frameworks/*; do
+              case "$f" in
+                *.framework|*.dylib) codesign --force --sign - "$f" ;;
+              esac
+            done
+          fi
+          codesign --force --sign - --entitlements ios/App/SlateWidgets/SlateWidgets.entitlements "$APP/PlugIns/SlateWidgets.appex"
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements "$APP"
+          for bundle in "$APP/PlugIns/SlateWidgets.appex" "$APP"; do
+            codesign -d --entitlements - --xml "$bundle" > "$RUNNER_TEMP/signed.plist" 2>/dev/null
+            if ! grep -q 'group.com.egenesio.slate' "$RUNNER_TEMP/signed.plist"; then
+              echo "::error::$(basename "$bundle") has no App Group"
+              exit 1
+            fi
+          done
+
+      - name: Package the IPA
+        run: |
           mkdir -p Payload && cp -R "$APP" Payload/
-          zip -qr Slate-unsigned.ipa Payload
+          zip -qry Slate-unsigned.ipa Payload
           rm -rf Payload
 
       - name: Check the widgets are in the IPA
         run: |
           unzip -l Slate-unsigned.ipa > "$RUNNER_TEMP/ipa.txt"
-          for f in Info.plist SlateWidgets Syne-Bold.ttf Syne-ExtraBold.ttf en.lproj/Localizable.strings; do
+          for f in Info.plist SlateWidgets PrivacyInfo.xcprivacy Syne-Bold.ttf Syne-ExtraBold.ttf en.lproj/Localizable.strings; do
             if ! grep -q "Payload/App.app/PlugIns/SlateWidgets.appex/$f\$" "$RUNNER_TEMP/ipa.txt"; then
               echo "::error::The IPA has no PlugIns/SlateWidgets.appex/$f"
               exit 1

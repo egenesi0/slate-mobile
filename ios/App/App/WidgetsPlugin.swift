@@ -15,7 +15,11 @@ public class WidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     // Same as in SlateWidgets/Snapshot.swift.
-    private let group = "group.com.egenesio.slate"
+    private let group: String = {
+        let base = "group.com.egenesio.slate"
+        let renamed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String]
+        return renamed?.first { $0 == base || $0.hasPrefix(base + ".") } ?? base
+    }()
     private let key = "snapshot"
 
     @objc func update(_ call: CAPPluginCall) {

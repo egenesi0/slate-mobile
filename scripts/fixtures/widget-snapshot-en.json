@@ -465,7 +465,6 @@
   "tomorrow": "Tomorrow",
   "dayOff": "Day off",
   "range": "{start} to {end}",
-  "untilLeft": "Until {time}, {left} left",
   "allDay": "All day",
   "nothing": "Nothing planned",
   "until": "Until {time}",

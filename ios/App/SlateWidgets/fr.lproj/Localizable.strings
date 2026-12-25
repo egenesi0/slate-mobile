@@ -23,7 +23,6 @@
 "text.tomorrow" = "Demain";
 "text.dayOff" = "Jour de repos";
 "text.range" = "{start} – {end}";
-"text.untilLeft" = "Jusqu’à {time}, reste {left}";
 "text.allDay" = "Toute la journée";
 "text.nothing" = "Rien de prévu";
 "text.until" = "Jusqu’à {time}";

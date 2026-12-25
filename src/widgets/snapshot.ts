@@ -107,7 +107,7 @@ export function widgetSnapshot(
     weekdays: names,
     text: {
       now: d.calendar.now, today: d.calendar.today, tomorrow: d.calendar.tomorrow, dayOff: d.calendar.dayOff,
-      range: d.calendar.range, untilLeft: d.calendar.untilLeft, allDay: d.calendar.allDay, nothing: d.calendar.nothingPlanned,
+      range: d.calendar.range, allDay: d.calendar.allDay, nothing: d.calendar.nothingPlanned,
       until: w.until, days: w.days, more: w.more, off: d.rotation.off, paidWeek: w.paidWeek, paidWeekShort: w.paidWeekShort,
       others: w.others, sum: w.sum, sumOne: w.sumOne, noShifts: w.noShifts, placeOne: w.placeOne, open: w.open, done: w.done,
     },

@@ -42,6 +42,7 @@ npm ci
 - `src/styles/` — `tokens.css` (DESIGN.md + accent "Gesso"), `app.css` (shared), `ios.css` / `android.css` (platform chrome, scoped to `html[data-look]`)
 - `android/app/src/main/java/com/egenesio/slate/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
 - `android/`, `ios/` — generated native projects (committed)
+- `ios/App/SlateWidgets/`, `android/app/src/main/java/com/egenesio/slate/widget/` — home-screen widgets, drawn from the summary in `src/widgets/` ([docs/widgets.md](docs/widgets.md))
 - `docs/calendar-sync.md` — plugin choice, how blocks map to device events, gaps per platform
 - `docs/IOS-TODO.md` — what's needed to build and test on iOS
 - `docs/design-notes.md` — the design the UI follows; `docs/mockups/` has the renders from before the redesign

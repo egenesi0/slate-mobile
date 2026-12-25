@@ -31,7 +31,6 @@ final class WidgetModel {
         /** Kept whole at the end of `detail` when that is too long: the day of the next shift. */
         String detailEnd = "";
         /** The longer form for a wide widget. */
-        String wideDetail = "";
         Item shift;
         float progress;
         /** Day numbers from today, on days off. */
@@ -130,11 +129,6 @@ final class WidgetModel {
         return two(m / 60) + ":" + two(m % 60);
     }
 
-    static String length(int minutes) {
-        if (minutes < 60) return minutes + " min";
-        return minutes / 60 + "h" + (minutes % 60 == 0 ? "" : " " + minutes % 60);
-    }
-
     private String hours(int minutes) {
         NumberFormat format = NumberFormat.getNumberInstance(snapshot.locale);
         format.setMaximumFractionDigits(1);
@@ -172,7 +166,7 @@ final class WidgetModel {
             }
         }
         out.name = snapshot.text("noShifts");
-        out.detail = out.wideDetail = snapshot.text("placeOne");
+        out.detail = snapshot.text("placeOne");
         return out;
     }
 
@@ -184,7 +178,6 @@ final class WidgetModel {
         out.label = snapshot.text("now");
         out.name = shift.name;
         out.detail = snapshot.text("until", "time", time(shift.endTime()));
-        out.wideDetail = snapshot.text("untilLeft", "time", time(shift.endTime())).replace("{left}", length(left));
         out.progress = Math.max(0, Math.min(1, (shift.length - left) / (float) shift.length));
         return out;
     }
@@ -196,7 +189,6 @@ final class WidgetModel {
         out.label = dayName(ahead);
         out.name = shift.name;
         out.detail = snapshot.text("range", "start", time(shift.start)).replace("{end}", time(shift.start + shift.length));
-        out.wideDetail = out.detail;
         return out;
     }
 
@@ -208,7 +200,6 @@ final class WidgetModel {
         out.name = snapshot.text("days", "n", String.valueOf(ahead));
         out.detailEnd = ", " + dayName(ahead);
         out.detail = shift.name + out.detailEnd;
-        out.wideDetail = out.detail;
         out.chips = new int[Math.min(ahead, MAX_CHIPS)];
         for (int i = 0; i < out.chips.length; i++) out.chips[i] = plus(i).get(Calendar.DAY_OF_MONTH);
         return out;
@@ -336,7 +327,7 @@ final class WidgetModel {
                 Next next = next();
                 sentence(out, next.label);
                 sentence(out, next.name);
-                sentence(out, next.wideDetail);
+                sentence(out, next.detail);
                 break;
             }
             case TODAY:

@@ -429,8 +429,8 @@ export const ja: Dictionary = {
     "until": "{time}まで",
     "days": "{n}日間",
     "more": "他{n}件",
-    "paidWeek": "今週の勤務時間",
-    "paidWeekShort": "今週の時間",
+    "paidWeek": "今週の実働時間",
+    "paidWeekShort": "今週の実働",
     "others": "他{n}件",
     "sum": "{n}シフト、{h}h",
     "sumOne": "1シフト、{h}h",
@@ -455,7 +455,7 @@ export const ja: Dictionary = {
       "today": "1日を時間ごとに",
       "week": "7日間を1行ずつ",
       "month": "1か月を色で表示",
-      "hours": "今週の勤務時間"
+      "hours": "今週の実働時間"
     }
   },
   "settings": {

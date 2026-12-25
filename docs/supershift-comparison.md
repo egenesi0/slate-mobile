@@ -35,7 +35,7 @@ Status: **Done** = in this change · **Planned** = designed in `docs/redesign-pl
 | PDF export / print of the schedule ("Printable PDF schedules") | No | Planned | Print-friendly view, then Capacitor Share. |
 | Calendar file export (.ics) | No | Planned | Cheap, no account: one ICS file with blocks and shifts. |
 | Cloud sync across devices, cloud backup and restore | No | Not for Slate (no project server) | The project runs no central server. Any calendar sync (events and shifts) must go through Google sign-in, with each user authorizing their own Google Calendar on their device. No backend holds tokens or syncs on the user's behalf. Backup file export/import already covers moving to a new phone. |
-| Widgets (day widget settings) | No | Not for Slate (for now) | Native widget code per platform; a later project. |
+| Widgets (day widget settings) | Yes | Yes | Next shift, Today, Week, Month and Hours on both phones, see [widgets.md](widgets.md). |
 | Week numbers, month and week views | Yes | Yes | Unchanged |
 | Search (search query, search a place) | No | Planned | Search blocks and shifts by title, jump to the day. |
 | Paywall, subscriptions, lifetime purchase, ads (AppLovin, AdMob) | n/a | Not for Slate | Slate has no paid features: every feature SuperShift charges for is free in Slate from the start. No paywall, subscription, purchase flow, billing plugin or ads, and no payment is ever needed. |

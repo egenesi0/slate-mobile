@@ -49,7 +49,7 @@ struct WidgetContent: View {
         switch kind {
         case .next: NextView(model: model, size: size, palette: palette)
         case .today: TodayView(model: model, size: size, palette: palette)
-        case .week: WeekView(rows: model.week, off: model.text("off"), minute: model.minute, size: size, palette: palette)
+        case .week: WeekView(rows: model.week, minute: model.minute, size: size, palette: palette)
         case .month: MonthView(state: model.month, letters: model.snapshot.weekdayLetters, size: size, palette: palette)
         case .hours: HoursView(model: model, state: model.hours, size: size, palette: palette)
         }

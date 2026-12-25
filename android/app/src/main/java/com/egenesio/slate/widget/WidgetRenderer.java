@@ -258,7 +258,7 @@ final class WidgetRenderer {
         }
         float width = w - 2 * pad - 14 - markWidth;
         TextPaint detail = Pen.medium(14, second);
-        String last = w >= 300 && detail.measureText(next.wideDetail) <= width ? next.wideDetail : next.detail;
+        String last = next.detail;
         Title name = title(next.name, width, 24, 17, h >= 96 ? 2 : 1);
         float label = next.label.isEmpty() ? 0 : 16;
         float y = (h - label - name.height() - 18) / 2;

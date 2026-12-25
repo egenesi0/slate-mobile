@@ -92,6 +92,28 @@ public class WidgetUpdaterTest {
     }
 
     @Test
+    @Config(sdk = 28)
+    public void beforeAndroid12TheLayoutPicksTheTheme() {
+        assertThemes(View.VISIBLE, View.GONE);
+    }
+
+    @Test
+    @Config(sdk = 28, qualifiers = "w411dp-h891dp-night-xxhdpi")
+    public void beforeAndroid12TheLayoutPicksTheThemeAtNight() {
+        assertThemes(View.GONE, View.VISIBLE);
+    }
+
+    private void assertThemes(int light, int dark) {
+        View root = build(WidgetKind.MONTH, Samples.json("en"), null).apply(app, new FrameLayout(app));
+        ImageView day = root.findViewById(R.id.widget_image);
+        ImageView night = root.findViewById(R.id.widget_image_night);
+        assertEquals(light, day.getVisibility());
+        assertEquals(dark, night.getVisibility());
+        assertNotNull(day.getDrawable());
+        assertNotNull(night.getDrawable());
+    }
+
+    @Test
     public void picturesStayUnderTheLimit() throws Exception {
         long limit = 6L * 1233 * 2673;
         assertTrue(WidgetUpdater.budget(app) <= limit * 0.701);

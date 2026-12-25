@@ -10,7 +10,7 @@
     <string name="widget_month">月</string>
     <string name="widget_month_hint">1か月を色で表示</string>
     <string name="widget_hours">時間</string>
-    <string name="widget_hours_hint">今週の勤務時間</string>
+    <string name="widget_hours_hint">今週の実働時間</string>
     <string name="widget_open">Slateを開く</string>
     <!-- The same in every language. -->
     <string name="app_name">Slate</string>

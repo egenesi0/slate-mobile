@@ -45,7 +45,7 @@ digit, in the locale's notation ("37.5", "37,5"). Months and weekdays are capita
 
 **Next shift**
 1. *Running*: a shift today with a ≤ now < b. "Now", name, `until` (end = b, or for a shift that goes on past midnight (a + t) mod 1440).
-   Ring = minutes done / t; for a `cont` part done = t − (b − now). Soft accent ground. The wide Android form adds `untilLeft`.
+   Ring = minutes done / t; for a `cont` part done = t − (b − now). Soft accent ground.
 2. Otherwise the first shift that starts after now (never a `cont` part).
    - *Days off*: today has no shift at all that starts today or that ran this morning, and the next one is 2 or more days away:
      up to four day chips from today (today ringed), "Day off", "{n} days" (days from today until that shift), "Morning, Wed 9".
@@ -56,7 +56,7 @@ digit, in the locale's notation ("37.5", "37,5"). Months and weekdays are capita
 last row becomes `more`), the day as a line of 24 hours with a dot at now. A `cont` part shows `until`, an all-day event `allDay`. An empty day
 shows `nothing`.
 
-**Week**: this Monday to Sunday, a row each across 24 hours; today in the accent with the dot; a day with no items shows `off`.
+**Week**: this Monday to Sunday, a row each across 24 hours; today in the accent with the dot; a day with no items shows `off`, a day with only all-day events the name of the first.
 
 **Month**: the current month. A day has the colour and icon of the first shift that starts on it. Head: `sum` (or `sumOne`) = shifts that
 start in the month and their paid hours.
@@ -66,3 +66,9 @@ two, the largest and `others`. Zero hours: "0" and an empty track. Lock Screen c
 
 A shift that crosses midnight is cut flat at that edge in the day lines. Three fills carry meaning everywhere: a shift is a solid colour with
 ink #0f1222 (white on a dark colour: luminance ≤ 0.6, see `textOn`), a block a soft tint with a 1 px edge, a phone event an outline.
+
+## Limits
+
+- The words come translated from the app: after a change of phone language, placed widgets follow when Slate is next opened.
+- AltStore gives the App Group a name of its own and lists it in `Info.plist` under `ALTAppGroups`; both Swift readers look there first.
+- Before Android 12 a widget that follows the phone's theme holds both pictures, and `layout/` or `layout-night/` picks one.

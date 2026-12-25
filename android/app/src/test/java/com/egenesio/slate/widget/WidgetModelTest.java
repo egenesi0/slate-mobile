@@ -34,18 +34,18 @@ public class WidgetModelTest {
         assertEquals("Now", next.label);
         assertEquals("Morning", next.name);
         assertEquals("Until 14:00", next.detail);
-        assertEquals("Until 14:00, 3h 36 left", next.wideDetail);
+        assertEquals("Until 14:00", next.detail);
         assertEquals(264 / 480f, next.progress, 0.001);
     }
 
     @Test
     public void nightRunsPastMidnight() {
         WidgetModel.Next before = next(at(3, 23, 0));
-        assertEquals("Until 06:00, 7h left", before.wideDetail);
+        assertEquals("Until 06:00", before.detail);
         assertEquals(60 / 480f, before.progress, 0.001);
         WidgetModel.Next after = next(at(4, 5, 30));
         assertEquals(State.RUNNING, after.state);
-        assertEquals("Until 06:00, 30 min left", after.wideDetail);
+        assertEquals("Until 06:00", after.detail);
         assertEquals(450 / 480f, after.progress, 0.001);
     }
 
@@ -173,7 +173,7 @@ public class WidgetModelTest {
     @Test
     public void summaries() {
         WidgetModel model = model("en", Samples.now());
-        assertEquals("Now. Morning. Until 14:00, 3h 36 left.", model.summary(WidgetKind.NEXT));
+        assertEquals("Now. Morning. Until 14:00.", model.summary(WidgetKind.NEXT));
         assertEquals("Wed 2: Morning 06:00 – 14:00, Dentist 15:00 – 15:30, Statistics 16:00 – 17:30, Gym 18:30 – 19:30.", model.summary(WidgetKind.TODAY));
         assertEquals("December. 22 shifts, 165h.", model.summary(WidgetKind.MONTH));
         assertEquals("Paid hours this week: 37.5. Morning 15h. 2 others 22.5h.", model.summary(WidgetKind.HOURS));

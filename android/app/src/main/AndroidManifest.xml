@@ -308,7 +308,7 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_hours" />
         </receiver>
-        <!-- Redraws them when the clock, time zone or language changes, after an update, and on their own alarm. -->
+        <!-- Redraws them when the clock or time zone changes, after an update, and on their own alarm. A new phone language changes only the "Open Slate" text here: the rest is translated when Slate is next opened. -->
         <receiver
             android:name=".widget.WidgetRefreshReceiver"
             android:exported="false">

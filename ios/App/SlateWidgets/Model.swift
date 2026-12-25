@@ -108,13 +108,6 @@ extension WidgetModel {
         return String(format: "%02d:%02d", m / 60, m % 60)
     }
 
-    /// "3h 36", "3h" or "36 min"
-    static func length(_ minutes: Int) -> String {
-        if minutes < 60 { return "\(minutes) min" }
-        let rest = minutes % 60
-        return rest == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(rest)"
-    }
-
     /// Decimal hours in the app's language: "37.5", "37,5".
     func decimal(_ minutes: Int) -> String {
         let formatter = NumberFormatter()
@@ -211,17 +204,22 @@ struct WeekRow {
     let isToday: Bool
     /// Only what has a time: the row is a line of 24 hours.
     let items: [Snapshot.Item]
+    /// Shown instead of the line: the name of an event that lasts all day, or "off".
+    let note: String?
 }
 
 extension WidgetModel {
     var week: [WeekRow] {
         (0..<7).map { index in
             let offset = monday + index
+            let all = items(offset)
+            let timed = all.filter { $0.span != nil }
             return WeekRow(
                 letter: snapshot.weekdayLetters[index],
                 number: number(day(offset)),
                 isToday: offset == 0,
-                items: items(offset).filter { $0.span != nil }
+                items: timed,
+                note: timed.isEmpty ? (all.first?.name ?? text("off")) : nil
             )
         }
     }
@@ -351,8 +349,7 @@ extension WidgetModel {
     private var nextSummary: String {
         switch next {
         case .running(let item, let end, _):
-            let left = text("untilLeft", ["time": Self.clock(end), "left": Self.length(end - minute)])
-            return "\(text("now")): \(item.name). \(left)."
+            return "\(text("now")): \(item.name). \(untilText(end))."
         case .upcoming(let item, let day, _):
             return "\(day): \(item.name), \(rangeText(item))."
         case .dayOff(_, let days, let item, let day):

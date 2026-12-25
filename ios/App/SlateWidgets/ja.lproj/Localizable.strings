@@ -8,7 +8,7 @@
 "month.name" = "月";
 "month.hint" = "1か月を色で表示";
 "hours.name" = "時間";
-"hours.hint" = "今週の勤務時間";
+"hours.hint" = "今週の実働時間";
 
 /* Before the app has written anything. */
 "open" = "Slateを開く";
@@ -23,15 +23,14 @@
 "text.tomorrow" = "明日";
 "text.dayOff" = "休み";
 "text.range" = "{start}～{end}";
-"text.untilLeft" = "{time}まで、残り{left}";
 "text.allDay" = "終日";
 "text.nothing" = "予定なし";
 "text.until" = "{time}まで";
 "text.days" = "{n}日間";
 "text.more" = "他{n}件";
 "text.off" = "休み";
-"text.paidWeek" = "今週の勤務時間";
-"text.paidWeekShort" = "今週の時間";
+"text.paidWeek" = "今週の実働時間";
+"text.paidWeekShort" = "今週の実働";
 "text.others" = "他{n}件";
 "text.sum" = "{n}シフト、{h}h";
 "text.sumOne" = "1シフト、{h}h";

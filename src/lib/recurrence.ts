@@ -164,6 +164,16 @@ export function getSeriesOccurrenceWeekOffsets(series: SeriesLike): number[] {
   return getSeriesOccurrenceDates(series).map(weekOffsetForDate);
 }
 
+// Each view asks about the same series once per week shown. The key holds every
+// field the dates depend on, so an object that is edited in place is worked out again.
+const offsetSets = new WeakMap<SeriesLike, { key: string; offsets: Set<number> }>();
+
 export function isWeekOffsetInSeries(series: SeriesLike, weekOffset: number): boolean {
-  return getSeriesOccurrenceWeekOffsets(series).includes(weekOffset);
+  const key = [series.week_offset, series.day_of_week, series.is_recurring, series.recurrence_type, series.recurrence_end_date].join('|');
+  let known = offsetSets.get(series);
+  if (known?.key !== key) {
+    known = { key, offsets: new Set(getSeriesOccurrenceWeekOffsets(series)) };
+    offsetSets.set(series, known);
+  }
+  return known.offsets.has(weekOffset);
 }

@@ -23,7 +23,6 @@
 "text.tomorrow" = "Tomorrow";
 "text.dayOff" = "Day off";
 "text.range" = "{start} to {end}";
-"text.untilLeft" = "Until {time}, {left} left";
 "text.allDay" = "All day";
 "text.nothing" = "Nothing planned";
 "text.until" = "Until {time}";

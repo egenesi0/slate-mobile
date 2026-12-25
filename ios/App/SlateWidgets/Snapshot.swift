@@ -65,7 +65,12 @@ struct Snapshot: Codable, Equatable {
 }
 
 extension Snapshot {
-    static let group = "group.com.egenesio.slate"
+    /// AltStore gives the group a name of its own and lists it in Info.plist.
+    static let group: String = {
+        let base = "group.com.egenesio.slate"
+        let renamed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String]
+        return renamed?.first { $0 == base || $0.hasPrefix(base + ".") } ?? base
+    }()
     static let key = "snapshot"
 
     /// nil when the text is not a snapshot this version can read.

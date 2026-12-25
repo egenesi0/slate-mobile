@@ -127,16 +127,15 @@ public final class WidgetUpdater {
     static RemoteViews build(Context context, WidgetKind kind, Bundle options, WidgetModel model, Snapshot snapshot, long budget) {
         String theme = snapshot == null ? "system" : snapshot.theme;
         boolean system = !theme.equals("dark") && !theme.equals("light");
-        boolean dark = system ? isNight(context) : theme.equals("dark");
-        boolean both = system && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+        boolean dark = theme.equals("dark");
 
         List<SizeF> sizes = sizes(context, kind, options);
         float density = context.getResources().getDisplayMetrics().density;
-        float scale = fit(sizes, both ? 2 : 1, density, budget);
+        float scale = fit(sizes, system ? 2 : 1, density, budget);
         String summary = model.snapshot == null ? openText(context, model) : model.summary(kind);
 
         Map<SizeF, RemoteViews> views = new LinkedHashMap<>();
-        for (SizeF size : sizes) views.put(size, view(context, kind, model, size, scale, dark, both, summary));
+        for (SizeF size : sizes) views.put(size, view(context, kind, model, size, scale, dark, system, summary));
         if (views.size() == 1) return views.values().iterator().next();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return new RemoteViews(views);
         // Older phones know two sizes; the current one is first in the list.
@@ -151,11 +150,14 @@ public final class WidgetUpdater {
     }
 
     private static RemoteViews view(Context context, WidgetKind kind, WidgetModel model, SizeF size, float scale, boolean dark, boolean both, String summary) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.slate_widget);
         boolean clipped = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+        RemoteViews views = new RemoteViews(context.getPackageName(), both && !clipped ? R.layout.slate_widget_themed : R.layout.slate_widget);
         float radius = clipped ? 0 : context.getResources().getDimension(R.dimen.widget_radius) / context.getResources().getDisplayMetrics().density;
         if (both && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             themed(views, context, kind, model, size, scale);
+        } else if (both) {
+            views.setImageViewBitmap(R.id.widget_image, WidgetRenderer.draw(context, kind, model, false, size.getWidth(), size.getHeight(), scale, radius));
+            views.setImageViewBitmap(R.id.widget_image_night, WidgetRenderer.draw(context, kind, model, true, size.getWidth(), size.getHeight(), scale, radius));
         } else {
             views.setImageViewBitmap(R.id.widget_image, WidgetRenderer.draw(context, kind, model, dark, size.getWidth(), size.getHeight(), scale, radius));
             if (clipped) {
@@ -179,10 +181,6 @@ public final class WidgetUpdater {
         views.setColorInt(R.id.widget_image, "setBackgroundColor",
             WidgetRenderer.ground(kind, model, Palette.of(false, model.snapshot)),
             WidgetRenderer.ground(kind, model, Palette.of(true, model.snapshot)));
-    }
-
-    private static boolean isNight(Context context) {
-        return (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
     private static PendingIntent openApp(Context context) {

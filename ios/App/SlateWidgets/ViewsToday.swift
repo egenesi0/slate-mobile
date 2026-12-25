@@ -6,19 +6,22 @@ struct TodayView: View {
     let size: CGSize
     let palette: Palette
 
-    private var small: Bool { size.height < 160 }
+    private var small: Bool { size.height < 170 }
     private var narrow: Bool { size.width < 300 }
     private var top: CGFloat { small ? 12 : 14 }
     private var bottom: CGFloat { small ? 9 : 11 }
     private var lineHeight: CGFloat { small ? 18 : 22 }
     private var rowHeight: CGFloat { small ? 21 : 23 }
-    private var rowGap: CGFloat { small ? 3 : 5 }
     private var width: CGFloat { size.width - 32 }
 
-    /// How many rows the space above the line holds.
+    /// The height above the line, for the rows.
+    private var space: CGFloat { size.height - top - bottom - lineHeight - 18 - 6 }
+
+    /// Rows sit closer together when that makes room for four.
+    private var rowGap: CGFloat { min(max((space - 4 * rowHeight) / 3, 2), 5) }
+
     private var limit: Int {
-        let space = size.height - top - bottom - lineHeight - 18 - 6
-        return max(Int((space + rowGap) / (rowHeight + rowGap)), 2)
+        return max(Int((space + rowGap + 0.01) / (rowHeight + rowGap)), 2)
     }
 
     var body: some View {

@@ -3,8 +3,6 @@ import SwiftUI
 /// Week, medium: one row a day across 24 hours, like the week in the app.
 struct WeekView: View {
     let rows: [WeekRow]
-    /// Shown on a day with nothing.
-    let off: String
     let minute: Int
     let size: CGSize
     let palette: Palette
@@ -28,8 +26,8 @@ struct WeekView: View {
                 .frame(width: 17, alignment: .leading)
             Title(text: "\(row.number)", size: 13, color: row.isToday ? palette.accent : palette.text)
                 .frame(width: 27, alignment: .leading)
-            if row.items.isEmpty {
-                Plain(off, 11, .medium, palette.mid)
+            if let note = row.note {
+                Plain(note, 11, .medium, palette.mid)
                 Spacer(minLength: 0)
             } else {
                 DayLine(items: row.items, width: width - 44, height: rowHeight - 4, minute: row.isToday ? minute : nil, track: false, palette: palette)

@@ -83,7 +83,7 @@ enum Sample {
     }
 
     private static let keys = [
-        "now", "today", "tomorrow", "dayOff", "range", "untilLeft", "allDay", "nothing", "until", "days", "more", "off",
+        "now", "today", "tomorrow", "dayOff", "range", "allDay", "nothing", "until", "days", "more", "off",
         "paidWeek", "paidWeekShort", "others", "sum", "sumOne", "noShifts", "placeOne", "open", "done",
     ]
 
