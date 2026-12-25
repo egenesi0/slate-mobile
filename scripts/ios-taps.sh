@@ -25,15 +25,24 @@ import json, re, sys
 found = [(k, d["udid"]) for k, ds in json.load(sys.stdin)["devices"].items() if "iOS-26" in k for d in ds if re.fullmatch(r"iPhone \d+ Pro", d["name"])]
 print(max(found)[1])
 ')
+# Built before the simulator starts: together they are too much for the runner.
+xcodebuild build-for-testing -quiet -project "$root/ios/UITests/SlateTaps.xcodeproj" -scheme SlateTaps \
+  -destination "id=$udid" -derivedDataPath "$dir/build"
 xcrun simctl boot "$udid" || true
 xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl install "$udid" "$app"
 
 demo="$(cd "$root" && npx tsx scripts/ios-demo-data.ts)"
 export TEST_RUNNER_SLATE_DATA="$demo"
-status=0
-xcodebuild test -project "$root/ios/UITests/SlateTaps.xcodeproj" -scheme SlateTaps \
-  -destination "id=$udid" -resultBundlePath "$dir/taps.xcresult" || status=$?
+# Again only if the simulator could not start the test runner. A test that fails has failed.
+for try in 1 2 3; do
+  status=0
+  rm -rf "$dir/taps.xcresult"
+  xcodebuild test-without-building -project "$root/ios/UITests/SlateTaps.xcodeproj" -scheme SlateTaps \
+    -destination "id=$udid" -derivedDataPath "$dir/build" -resultBundlePath "$dir/taps.xcresult" 2>&1 | tee "$dir/log" || status=$?
+  if [ "$status" = 0 ] || ! grep -q "failed to initialize for UI testing" "$dir/log"; then break; fi
+  echo "The test runner did not start (try $try)."
+done
 xcrun xcresulttool export attachments --path "$dir/taps.xcresult" --output-path "$dir/all" || true
 # The export has bare ids for names: keep the pictures and the screen's contents, under their own names.
 python3 - "$dir/all" "$out" <<'PY' || true
