@@ -1,11 +1,11 @@
 name: iOS screens
 
 # Builds the app for the iOS Simulator and takes a picture of each screen, in
-# light and dark mode (artifacts "screens-*"). No signing, no secrets.
+# light and dark mode (artifacts "screens-*"), and taps through it. No signing, no secrets.
 on:
   push:
     branches: [develop]
-    paths: ['ios/App/App/**', 'ios/App/App.xcodeproj/**', 'src/**', 'scripts/ios-*', '.github/workflows/ios-screens.yml']
+    paths: ['ios/App/App/**', 'ios/App/App.xcodeproj/**', 'src/**', 'ios/UITests/**', 'scripts/ios-*', '.github/workflows/ios-screens.yml']
   workflow_dispatch:
 
 concurrency:
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        set: [light, dark, small]
+        set: [light, dark, small, taps]
     steps:
       - uses: actions/checkout@v4
 
@@ -62,7 +62,13 @@ jobs:
           SWIFT_ENABLE_EXPLICIT_MODULES=NO
           build
 
+      - name: Tap through the app
+        if: matrix.set == 'taps'
+        timeout-minutes: 40
+        run: scripts/ios-taps.sh "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app" screens
+
       - name: Take the pictures
+        if: matrix.set != 'taps'
         timeout-minutes: 60
         run: scripts/ios-screenshots.sh "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app" screens ${{ matrix.set }}
 
@@ -70,5 +76,7 @@ jobs:
         if: always()
         with:
           name: screens-${{ matrix.set }}
-          path: screens/*.png
+          path: |
+            screens/*.png
+            screens/*.json
           if-no-files-found: warn

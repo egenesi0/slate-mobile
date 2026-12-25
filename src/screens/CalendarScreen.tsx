@@ -15,7 +15,7 @@ import { keyFromDate } from '../lib/recurrence';
 import { textOn } from '../lib/shiftIcons';
 import { Icon } from '../ui/icons';
 import { Segmented } from '../ui/controls';
-import { RoundButton, Title } from '../ui/page';
+import { BarButton, Title } from '../ui/page';
 import { usePager } from '../ui/usePager';
 import { WeekView } from './WeekView';
 import { DayView } from './DayView';
@@ -139,7 +139,7 @@ export function CalendarScreen() {
     <div className="cal">
       <div className="cal__top">
         <div>
-          <Title right={platform === 'android' ? undefined : <RoundButton icon="plus" label={t.calendar.add} onClick={add} />}>{capitalize(title)}</Title>
+          <Title right={platform === 'android' ? undefined : <BarButton icon="plus" label={t.calendar.add} onClick={add} />}>{capitalize(title)}</Title>
           <div className="cal__line">
             <p className="ell">{subtitle}</p>
             {!onToday && (

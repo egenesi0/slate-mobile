@@ -36,6 +36,7 @@ npm ci
 - `src/data/` — the repository: `schema.ts` (shapes, `SCHEMA_VERSION`), `migrations.ts` (migration hook), `validate.ts`, `storage.ts` (Preferences / in-memory), `repository.ts` (blocks, series deletes, shifts, settings, backup)
 - `src/calendar/` — device calendars: `device.ts` (plugin wrapper), `plan.ts` + `push.ts` (copying blocks into a calendar), `backend.ts` (the calendar interface the push uses), `CalendarProvider.tsx` (permission, calendars, events on screen, resync on resume)
 - `src/native/platform.ts` — platform detection, status bar, splash, haptics, Android back button, resume
+- `src/native/glass.ts` + `ios/App/App/GlassPlugin.swift` — on iOS 26, the tab bar and the top buttons in the system's Liquid Glass, over the page; elsewhere `src/styles/ios.css` draws them
 - `src/backup/backup.ts` — export (Filesystem + Share) and file reading for import
 - `src/i18n/` — 6 languages (it, en, es, nl, fr, ja); dictionaries ported from the web app, minus auth and legal strings, plus the app's own
 - `src/screens/`, `src/sheets/`, `src/ui/` — React UI
@@ -45,6 +46,7 @@ npm ci
 - `ios/App/SlateWidgets/`, `android/app/src/main/java/com/egenesio/slate/widget/` — home-screen widgets, drawn from the summary in `src/widgets/` ([docs/widgets.md](docs/widgets.md))
 - `docs/calendar-sync.md` — plugin choice, how blocks map to device events, gaps per platform
 - `docs/IOS-TODO.md` — what's needed to build and test on iOS
+- `scripts/ios-screenshots.sh`, `ios/UITests/` — pictures of the iPhone app and a tap test, run by the "iOS screens" workflow on every push to `develop` that touches the app
 - `docs/design-notes.md` — the design the UI follows; `docs/mockups/` has the renders from before the redesign
 - `docs/screenshots/` — Android emulator screenshots
 

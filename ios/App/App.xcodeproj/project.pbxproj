@@ -19,6 +19,7 @@
 		FC5956AA9E134A14A65A1564 /* AppIconPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6576DD7839F147C89CBE50B0 /* AppIconPlugin.swift */; };
 		03A3F4122C364220BA4AA583 /* AppBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F6C295EFFB641A1AF89C99F /* AppBridgeViewController.swift */; };
 		E42765BF1AF8220287311238 /* WidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6AE89B085103A86BCD964AA /* WidgetsPlugin.swift */; };
+		A1C6E0B27D5F4A3990B2D7E1 /* GlassPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D2F4C81E6A4B50A3C9E8F2 /* GlassPlugin.swift */; };
 		06903D1D65B8134B2F5E8792 /* SlateWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7846451D57DA0AF58E8EA221 /* SlateWidgets.swift */; };
 		F6179FB041B2A41A71FCB4A3 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D808E8D142ABC0BB2F6569 /* Snapshot.swift */; };
 		37443E283EAD652C5A17A00A /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = F055005C687FE164DBDAEDBA /* Model.swift */; };
@@ -80,6 +81,7 @@
 		6576DD7839F147C89CBE50B0 /* AppIconPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconPlugin.swift; sourceTree = "<group>"; };
 		5F6C295EFFB641A1AF89C99F /* AppBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBridgeViewController.swift; sourceTree = "<group>"; };
 		E6AE89B085103A86BCD964AA /* WidgetsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsPlugin.swift; sourceTree = "<group>"; };
+		B7D2F4C81E6A4B50A3C9E8F2 /* GlassPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassPlugin.swift; sourceTree = "<group>"; };
 		17B800D84316B31F5AEC50A7 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		7846451D57DA0AF58E8EA221 /* SlateWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlateWidgets.swift; sourceTree = "<group>"; };
 		42D808E8D142ABC0BB2F6569 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
@@ -157,6 +159,7 @@
 				6576DD7839F147C89CBE50B0 /* AppIconPlugin.swift */,
 				5F6C295EFFB641A1AF89C99F /* AppBridgeViewController.swift */,
 				E6AE89B085103A86BCD964AA /* WidgetsPlugin.swift */,
+				B7D2F4C81E6A4B50A3C9E8F2 /* GlassPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -330,6 +333,7 @@
 				FC5956AA9E134A14A65A1564 /* AppIconPlugin.swift in Sources */,
 				03A3F4122C364220BA4AA583 /* AppBridgeViewController.swift in Sources */,
 				E42765BF1AF8220287311238 /* WidgetsPlugin.swift in Sources */,
+				A1C6E0B27D5F4A3990B2D7E1 /* GlassPlugin.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

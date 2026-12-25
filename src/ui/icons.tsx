@@ -1,5 +1,6 @@
 // Outline icons: stroke currentColor, width 2, round caps (styles/base.css .i).
-import type { SVGProps } from 'react';
+import type { CSSProperties } from 'react';
+import { systemSymbols } from '../native/glass';
 
 const paths = {
   calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01',
@@ -46,9 +47,12 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, className = '', ...rest }: { name: IconName } & SVGProps<SVGSVGElement>) {
+/** On iOS 26 the system's own symbol, where it has one (ios/App/App/AppBridgeViewController.swift). */
+export function Icon({ name, className = '' }: { name: IconName; className?: string }) {
+  const symbol = systemSymbols[name];
+  if (symbol) return <svg className={`i i--system ${className}`} style={{ '--symbol': `url(${symbol})` } as CSSProperties} aria-hidden="true" />;
   return (
-    <svg className={`i ${className}`} viewBox="0 0 24 24" aria-hidden="true" {...rest}>
+    <svg className={`i ${className}`} viewBox="0 0 24 24" aria-hidden="true">
       <path d={paths[name]} />
     </svg>
   );

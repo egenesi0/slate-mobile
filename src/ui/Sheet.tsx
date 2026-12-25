@@ -4,6 +4,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { coverGlass } from '../native/glass';
 import { pushBackHandler } from '../native/platform';
 import { Spring, Tracker, project } from './motion';
 import { RoundButton } from './page';
@@ -26,6 +27,11 @@ export function useBackHandler(active: boolean, handler: () => void) {
   }, [active]);
 }
 
+/** The native bars leave the screen while this is open. */
+function useCover(open: boolean) {
+  useLayoutEffect(() => (open ? coverGlass() : undefined), [open]);
+}
+
 interface SheetProps {
   open: boolean;
   onClose: () => void;
@@ -42,6 +48,7 @@ interface SheetProps {
 
 export function Sheet({ open, ...props }: SheetProps) {
   useBackHandler(open, props.onClose);
+  useCover(open);
   return open ? <OpenSheet {...props} /> : null;
 }
 
@@ -159,6 +166,7 @@ interface DialogAction {
 export function Dialog({ open, onClose, title, message, actions }: { open: boolean; onClose: () => void; title: string; message?: ReactNode; actions: DialogAction[] }) {
   const { t } = useI18n();
   useBackHandler(open, onClose);
+  useCover(open);
   if (!open) return null;
   return createPortal(
     <div className="overlay overlay--center" role="presentation">

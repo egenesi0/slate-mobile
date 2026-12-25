@@ -1,0 +1,22 @@
+# A test project of its own, so that the app's project stays as it is. It drives the
+# installed app by its bundle id. XcodeGen makes the .xcodeproj (scripts/ios-taps.sh).
+name: SlateTaps
+options:
+  bundleIdPrefix: com.egenesio.slate
+  deploymentTarget:
+    iOS: "26.0"
+targets:
+  SlateTaps:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [GlassTaps.swift]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: "5.0"
+schemes:
+  SlateTaps:
+    build:
+      targets:
+        SlateTaps: [test]
+    test:
+      targets: [SlateTaps]

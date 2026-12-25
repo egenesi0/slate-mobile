@@ -14,7 +14,7 @@ import { RotationSheet } from '../sheets/RotationSheet';
 import { platform } from '../native/platform';
 import { SHIFT_ICON_NAME, textOn } from '../lib/shiftIcons';
 import { Icon } from '../ui/icons';
-import { RoundButton, SectionTitle, ShiftTile, Title } from '../ui/page';
+import { BarButton, SectionTitle, ShiftTile, Title } from '../ui/page';
 import { Stat } from './WeekView';
 
 export function ShiftsScreen() {
@@ -31,7 +31,7 @@ export function ShiftsScreen() {
 
   return (
     <div className="page">
-      <Title right={platform === 'android' ? undefined : <RoundButton icon="plus" label={t.create.newShift} onClick={newShift} />}>{t.shiftsView.title}</Title>
+      <Title right={platform === 'android' ? undefined : <BarButton icon="plus" label={t.create.newShift} onClick={newShift} />}>{t.shiftsView.title}</Title>
 
       {data.shifts.length === 0 ? (
         <div className="empty">

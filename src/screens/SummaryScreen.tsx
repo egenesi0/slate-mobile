@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18n';
-import { RoundButton, Title } from '../ui/page';
+import { BarButton, Title } from '../ui/page';
 import { PDF_EXPORT_AVAILABLE, SummaryPanel, openSettingsPage } from './SummaryPanel';
 
 export function SummaryScreen() {
@@ -14,8 +14,8 @@ export function SummaryScreen() {
       <Title
         right={
           <>
-            <RoundButton icon="settings" label={t.settingsSummary.title} onClick={() => openSettingsPage('summary')} />
-            {PDF_EXPORT_AVAILABLE && <RoundButton icon="save" label={t.summaryUi.exportPdf} onClick={() => setExporting(true)} />}
+            <BarButton icon="settings" label={t.settingsSummary.title} onClick={() => openSettingsPage('summary')} />
+            {PDF_EXPORT_AVAILABLE && <BarButton icon="save" label={t.summaryUi.exportPdf} onClick={() => setExporting(true)} />}
           </>
         }
       >

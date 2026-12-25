@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useSettings, repo } from './store';
 import { applyAppearance, iconKeyFor, onSystemThemeChange } from './theme';
 import { useI18n } from '../i18n/I18n';
@@ -10,16 +10,18 @@ import { SettingsScreen } from '../screens/SettingsScreen';
 import { Onboarding } from '../screens/Onboarding';
 import { startNotifications } from '../notify/notifications';
 import { startWidgets } from '../native/widgets';
+import { nativeGlass, setGlassTabs } from '../native/glass';
 import { syncAppIconOnStart } from '../native/appIcon';
 import { Icon, type IconName } from '../ui/icons';
 import { useToast } from '../ui/controls';
 
 type Tab = 'calendar' | 'shifts' | 'summary' | 'settings';
-const TABS: { id: Tab; icon: IconName }[] = [
-  { id: 'calendar', icon: 'calendar' },
-  { id: 'shifts', icon: 'rota' },
-  { id: 'summary', icon: 'chart' },
-  { id: 'settings', icon: 'settings' },
+/** `symbol` is the system's, for the iPhone's own tab bar. */
+const TABS: { id: Tab; icon: IconName; symbol: string }[] = [
+  { id: 'calendar', icon: 'calendar', symbol: 'calendar' },
+  { id: 'shifts', icon: 'rota', symbol: 'clock.fill' },
+  { id: 'summary', icon: 'chart', symbol: 'chart.bar.fill' },
+  { id: 'settings', icon: 'settings', symbol: 'gearshape.fill' },
 ];
 
 export function App() {
@@ -73,6 +75,20 @@ export function App() {
     });
   }, [tab]);
 
+  const choose = (next: Tab) => {
+    if (tab !== next) {
+      haptics.tick();
+      setTab(next);
+    } else {
+      // Again on the same tab: back to the top, as in the system's apps.
+      document.querySelector('.app__main .page, .app__main .cal__page')?.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+  useLayoutEffect(() => {
+    if (!nativeGlass) return;
+    setGlassTabs(settings.onboarded ? TABS.map(({ id, symbol }) => ({ id, symbol, label: t.nav[id] })) : [], tab, (id) => choose(id as Tab));
+  });
+
   if (!settings.onboarded) return <Onboarding onDone={(connected) => setTab(connected ? 'calendar' : 'calendar')} />;
 
   return (
@@ -83,17 +99,14 @@ export function App() {
         {tab === 'summary' && <SummaryScreen />}
         {tab === 'settings' && <SettingsScreen />}
       </main>
-      <nav className="tabbar" aria-label={t.nav.menu}>
+      <nav className="tabbar" aria-label={t.nav.menu} hidden={nativeGlass}>
         {TABS.map((x) => (
           <button
             key={x.id}
             type="button"
             className={`tabbar__item${tab === x.id ? ' active' : ''}`}
             aria-current={tab === x.id ? 'page' : undefined}
-            onClick={() => {
-              if (tab !== x.id) haptics.tick();
-              setTab(x.id);
-            }}
+            onClick={() => choose(x.id)}
           >
             <span className="tabbar__icon">
               <Icon name={x.icon} />

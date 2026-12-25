@@ -42,7 +42,8 @@ jobs:
           if-no-files-found: warn
 
   ios:
-    runs-on: macos-15
+    # Liquid Glass (GlassPlugin.swift) needs the iOS 26 SDK.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -52,9 +53,9 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Select Xcode 16
+      - name: Select Xcode 26
         run: |
-          XCODE=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           echo "Using $XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version

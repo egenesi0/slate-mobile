@@ -1,10 +1,39 @@
 // Pieces every screen shares: the big title, round buttons, and the marks that
 // tell a shift (solid colour), a block (tint) and a phone event (outline) apart.
 
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { nativeGlass, removeGlassButton, setGlassButton, type BarSide } from '../native/glass';
 import { SHIFT_ICON_NAME, textOn } from '../lib/shiftIcons';
 import type { ShiftIcon } from '../lib/types';
 import { Icon, type IconName } from './icons';
+
+/** The system symbol of each icon that sits in a bar. */
+const BAR_SYMBOLS: Partial<Record<IconName, string>> = {
+  plus: 'plus',
+  chevronLeft: 'chevron.left',
+  settings: 'slider.horizontal.3',
+  save: 'square.and.arrow.up',
+};
+
+/**
+ * A round button at the top of a screen. On iOS 26 it is drawn by the system, in
+ * glass that stays in place while the page scrolls; this one only keeps its room.
+ */
+export function BarButton({ side = 'trailing', ...props }: { side?: BarSide; icon: IconName; label: string; onClick: () => void }) {
+  const id = useId();
+  const symbol = nativeGlass ? BAR_SYMBOLS[props.icon] : undefined;
+  const press = useRef(props.onClick);
+  useLayoutEffect(() => {
+    press.current = props.onClick;
+  });
+  useLayoutEffect(() => {
+    if (!symbol) return;
+    setGlassButton({ id, side, symbol, label: props.label, press: () => press.current() });
+    return () => removeGlassButton(id);
+  }, [id, side, symbol, props.label]);
+  if (!symbol) return <RoundButton {...props} />;
+  return <span className="round round--native" aria-hidden="true" onClick={props.onClick} />;
+}
 
 export function RoundButton({ icon, label, onClick, accent, disabled }: { icon: IconName; label: string; onClick: () => void; accent?: boolean; disabled?: boolean }) {
   return (
@@ -12,6 +41,20 @@ export function RoundButton({ icon, label, onClick, accent, disabled }: { icon: 
       <Icon name={icon} />
     </button>
   );
+}
+
+/** iPhone: what scrolls under the status bar and the top buttons softens. Clear until the page moves. */
+function TopFade() {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const page = ref.current?.closest('.page');
+    if (!page) return;
+    const onScroll = () => ref.current?.classList.toggle('on', page.scrollTop > 4);
+    onScroll();
+    page.addEventListener('scroll', onScroll, { passive: true });
+    return () => page.removeEventListener('scroll', onScroll);
+  }, []);
+  return <div className="topfade" ref={ref} aria-hidden="true" />;
 }
 
 /** Large screen title on one line; the full stop takes the accent colour. A title that does not fit shrinks. */
@@ -41,6 +84,7 @@ export function Title({ children, right }: { children: string; right?: ReactNode
         <i aria-hidden="true">.</i>
       </h1>
       {right && <div className="head__r">{right}</div>}
+      <TopFade />
     </header>
   );
 }
@@ -49,9 +93,10 @@ export function Title({ children, right }: { children: string; right?: ReactNode
 export function BackBar({ title, onBack, backLabel, right }: { title: string; onBack: () => void; backLabel: string; right?: ReactNode }) {
   return (
     <header className="backbar">
-      <RoundButton icon="chevronLeft" label={backLabel} onClick={onBack} />
+      <BarButton side="leading" icon="chevronLeft" label={backLabel} onClick={onBack} />
       <h1>{title}</h1>
       {right ?? <span />}
+      <TopFade />
     </header>
   );
 }

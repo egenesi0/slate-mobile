@@ -4,6 +4,7 @@
 
 import type { IconBaseKey, Settings, ThemeSetting, AppIconKey } from '../data/schema';
 import { DEFAULT_ACCENT } from '../data/schema';
+import { setGlassLook } from '../native/glass';
 import { syncStatusBar } from '../native/platform';
 import type { ColorKey } from '../lib/types';
 
@@ -95,6 +96,7 @@ export function applyAppearance(settings: Pick<Settings, 'theme' | 'accent'>) {
   const theme = resolveTheme(settings.theme);
   root.dataset.theme = theme;
   const accent = settings.accent.toUpperCase();
+  setGlassLook(theme === 'dark', accentPair(accent)[theme]);
   if (accent === DEFAULT_ACCENT) {
     root.style.removeProperty('--accent');
     root.style.removeProperty('--accent-ink');

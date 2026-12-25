@@ -36,3 +36,7 @@ keystore.properties
 .claude/
 # Design: Timeline renders and docs (local only, not shipped)
 /design/
+
+# Made by scripts/ios-taps.sh
+ios/UITests/*.xcodeproj/
+ios/UITests/Info.plist

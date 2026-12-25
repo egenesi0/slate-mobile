@@ -1,0 +1,79 @@
+/* iPhone: the shapes and materials of iOS 26. With data-glass="native" the tab bar
+   and the top buttons are the system's own (src/native/glass.ts), over the page. */
+
+[data-look="ios"] {
+  --bar-top: 6px;
+  --glass: rgba(38,38,41,.8);
+  --rim: inset 0 .5px 0 rgba(255,255,255,.28), inset 0 0 0 .5px rgba(255,255,255,.12);
+  --fill: rgba(120,120,128,.24);  --pill: #636366;  --switch-off: rgba(120,120,128,.36);
+  --panel: rgba(30,30,33,.78);  --scrim: rgba(0,0,0,.48);
+}
+[data-look="ios"][data-theme="light"] {
+  --glass: rgba(250,250,252,.82);
+  --rim: inset 0 .5px 0 rgba(255,255,255,.9), inset 0 0 0 .5px rgba(0,0,0,.07);
+  --fill: rgba(118,118,128,.12);  --pill: #ffffff;  --switch-off: rgba(120,120,128,.2);
+  --panel: rgba(255,255,255,.8);  --scrim: rgba(0,0,0,.24);
+}
+
+/* The page runs under the bars, up to both edges of the screen */
+[data-look="ios"] .page, [data-look="ios"] .page--sub { padding-top: calc(var(--st) + var(--bar-top)); }
+[data-look="ios"] .cal__top { padding-top: calc(var(--st) + var(--bar-top)); }
+[data-glass="native"] .tabfade { height: calc(var(--tab-space) + 12px); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 70%, transparent)); }
+.topfade { display: none; }
+[data-look="ios"] .topfade { display: block; position: fixed; z-index: 5; left: 0; right: 0; top: 0; height: calc(var(--st) + 60px); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+[data-look="ios"] .topfade.on { opacity: 1; }
+.topfade::before, .topfade::after { content: ""; position: absolute; inset: 0; }
+.topfade::before { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent); }
+.topfade::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 88%, transparent) 30%, transparent); }
+/* The title of a page opened from another one stays with its back button */
+[data-look="ios"] .backbar { position: sticky; z-index: 6; top: 0; }
+[data-look="ios"] .backbar > :not(.topfade) { position: relative; z-index: 1; }
+[data-look="ios"] .backbar .topfade { z-index: 0; }
+[data-look="ios"] .page--sub { padding-top: 0; }
+[data-look="ios"] .page--sub::before { content: ""; flex: none; height: calc(var(--st) + var(--bar-top)); margin-bottom: -16px; }
+[data-look="ios"] .page--sub .backbar { top: calc(var(--st) + var(--bar-top)); }
+[data-look="ios"] .head .round { position: relative; z-index: 6; }
+
+/* Glass drawn by the page, before iOS 26 */
+[data-look="ios"] .tabbar, [data-look="ios"] .round:not(.round--accent) { box-shadow: var(--rim), var(--shadow); -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%); }
+[data-look="ios"] .tabbar__item.active { background: color-mix(in srgb, var(--text) 10%, transparent); }
+[data-glass="native"] .tabbar { display: none; }
+/* Keeps the place of a native button */
+.round--native.round--native { visibility: hidden; }
+
+/* Controls */
+[data-look="ios"] .switch { width: 64px; height: 28px; border-radius: 14px; background: var(--switch-off); }
+[data-look="ios"] .switch::before { inset: -8px 0; }
+[data-look="ios"] .switch::after { width: 39px; height: 24px; border-radius: 12px; box-shadow: 0 1px 5px rgba(0,0,0,.16); }
+[data-look="ios"] .switch.on { background: var(--accent); }
+[data-look="ios"] .switch.on::after { transform: translateX(21px); }
+[data-look="ios"] .seg { background: var(--fill); }
+[data-look="ios"] .grp > .seg, [data-look="ios"] .grp .seg { background: var(--fill); }
+[data-look="ios"] .grp > .seg:only-child { background: none; }
+[data-look="ios"] .seg__pill::before { background: var(--pill); box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+
+/* Separators as thin as the system's */
+@media (-webkit-min-device-pixel-ratio: 2) {
+  [data-look="ios"] :is(.irow + .irow, .act + .act, .addrow + .addrow, .info + .info, .rota__row + .rota__row)::before,
+  [data-look="ios"] :is(.choice-list li + li .choice, .dlist li + li .dlist__row, li.dlist__row + li.dlist__row)::before { height: .5px; }
+}
+
+/* System symbols, drawn as masks */
+.i--system { background: currentColor; -webkit-mask: var(--symbol) center / contain no-repeat; mask: var(--symbol) center / contain no-repeat; }
+[data-glass="native"] .irow__ch { width: 13px; height: 13px; opacity: .6; }
+
+/* Sheets: a short one floats off the edges, a tall one is attached */
+[data-look="ios"] .sheet { border-radius: 38px 38px 0 0; }
+[data-look="ios"] .sheet--compact { left: 8px; right: 8px; bottom: 8px; max-height: calc(100% - var(--st) - 20px); border-radius: 40px; overflow: hidden; background: var(--panel); box-shadow: var(--rim), 0 10px 50px rgba(0,0,0,.28); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); }
+[data-look="ios"] .sheet--compact::after { display: none; }
+[data-look="ios"] .sheet--compact .sheet__body { padding-bottom: max(16px, calc(var(--sb) - 8px)); }
+[data-look="ios"] .sheet .round:not(.round--accent) { background: var(--fill); box-shadow: var(--rim); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-look="ios"] .sheet .round--accent { box-shadow: inset 0 .5px 0 rgba(255,255,255,.4); }
+[data-look="ios"] .sheet--compact :is(.card, .grp, .choice-list, .acts, .time, .cats button) { background: var(--fill); }
+[data-look="ios"] .dialog { border-radius: 34px; background: var(--panel); box-shadow: var(--rim), 0 20px 60px rgba(0,0,0,.3); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); }
+
+/* Reduce Transparency (set by AppBridgeViewController.swift) */
+[data-opaque][data-look="ios"], [data-opaque][data-look="ios"][data-theme="light"] { --panel: var(--sheet); --glass: var(--card); }
+[data-opaque][data-look="ios"][data-theme="dark"] .dialog { background: var(--card); }
+[data-opaque][data-look="ios"] :is(.tabbar, .round, .sheet, .dialog), [data-opaque] .topfade::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+[data-opaque] .topfade::after { background: linear-gradient(to bottom, var(--bg) 60%, transparent); }
