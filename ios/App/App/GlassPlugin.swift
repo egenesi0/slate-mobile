@@ -98,6 +98,9 @@ final class GlassBars: UIView, UITabBarDelegate {
     private let trailing = GlassButtonGroup()
     private var tabs: [GlassItem] = []
     private var showsTabs = false
+    /// The tab the page last asked for.
+    private var pageTab: String?
+    private var hasAppeared = false
 
     /// Distance from the safe area; the same as --bar-top in src/styles/ios.css.
     private let top: CGFloat = 6
@@ -138,14 +141,18 @@ final class GlassBars: UIView, UITabBarDelegate {
         tintColor = state.accent
         tabBar.tintColor = state.accent
 
-        if state.tabs != tabs {
+        let rebuilt = state.tabs != tabs
+        if rebuilt {
             tabs = state.tabs
             tabBar.setItems(tabs.enumerated().map { index, tab in
                 UITabBarItem(title: tab.label, image: UIImage(systemName: tab.symbol), tag: index)
             }, animated: false)
         }
-        let selected = tabs.firstIndex { $0.id == state.selected }.flatMap { tabBar.items?[$0] }
-        if tabBar.selectedItem !== selected { tabBar.selectedItem = selected }
+        // Only when the page changes tab: an update sent just before a tap must not undo it.
+        if rebuilt || state.selected != pageTab {
+            pageTab = state.selected
+            tabBar.selectedItem = tabs.firstIndex { $0.id == state.selected }.flatMap { tabBar.items?[$0] }
+        }
 
         setTabs(visible: !state.covered && !tabs.isEmpty)
         leading.show(state.covered ? [] : state.leading)
@@ -164,7 +171,10 @@ final class GlassBars: UIView, UITabBarDelegate {
         }
         let move = { self.tabBar.transform = visible ? .identity : away }
         let done = { (_: Bool) in if !self.showsTabs { self.tabBar.isHidden = true } }
-        if UIAccessibility.isReduceMotionEnabled || window == nil {
+        // The first time it is simply there, under the launch screen that fades away.
+        let first = !hasAppeared
+        hasAppeared = true
+        if first || UIAccessibility.isReduceMotionEnabled || window == nil {
             move()
             done(true)
         } else {

@@ -32,9 +32,25 @@ final class GlassTaps: XCTestCase {
         add(shot)
     }
 
+    /// The app takes no touches until its launch screen has faded, a while on a slow
+    /// machine: only this first tap may need another go. All the others must work at once.
+    private func firstTap(_ name: String) {
+        let start = Date()
+        for attempt in 1...8 {
+            tab(name).tap()
+            let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: tab(name))
+            if XCTWaiter.wait(for: [selected], timeout: 5) == .completed {
+                print("FIRST TAP: worked at attempt \(attempt), after \(Int(Date().timeIntervalSince(start))) s")
+                return
+            }
+            picture("lost-tap-\(attempt)")
+        }
+        XCTFail("\(name) never took the tap")
+    }
+
     func testBars() {
         // Tabs
-        tab("Shifts").tap()
+        firstTap("Shifts")
         see(text("Ward rota"), "the Shifts tab")
         picture("shifts")
 
