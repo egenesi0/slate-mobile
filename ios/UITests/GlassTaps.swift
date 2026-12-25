@@ -4,7 +4,7 @@ import XCTest
 /// else still reaches the page, and they leave while a sheet is open.
 final class GlassTaps: XCTestCase {
     private let app = XCUIApplication(bundleIdentifier: "com.egenesio.slate")
-    private let patience: TimeInterval = 60
+    private let patience: TimeInterval = 40
 
     override func setUp() {
         continueAfterFailure = false
@@ -15,6 +15,11 @@ final class GlassTaps: XCTestCase {
 
     private func tab(_ name: String) -> XCUIElement { app.tabBars.buttons[name] }
     private func page(_ name: String) -> XCUIElement { app.webViews.buttons[name].firstMatch }
+
+    /// Anything on the page whose label holds this text: a row reads as one button, title and details together.
+    private func text(_ part: String) -> XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
 
     private func see(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: patience), "\(what) did not appear", file: file, line: line)
@@ -30,7 +35,7 @@ final class GlassTaps: XCTestCase {
     func testBars() {
         // Tabs
         tab("Shifts").tap()
-        see(app.webViews.staticTexts["Ward rota"].firstMatch, "the Shifts tab")
+        see(text("Ward rota"), "the Shifts tab")
         picture("shifts")
 
         // A top button opens a sheet; the tab bar leaves and comes back
@@ -56,7 +61,7 @@ final class GlassTaps: XCTestCase {
 
         // Scrolling with the finger on the page
         tab("Summary").tap()
-        see(app.webViews.staticTexts["Earnings"].firstMatch, "the Summary tab")
+        see(text("Earnings"), "the Summary tab")
         app.swipeUp()
         picture("scrolled")
     }

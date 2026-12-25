@@ -34,5 +34,18 @@ export TEST_RUNNER_SLATE_DATA="$demo"
 status=0
 xcodebuild test -project "$root/ios/UITests/SlateTaps.xcodeproj" -scheme SlateTaps \
   -destination "id=$udid" -resultBundlePath "$dir/taps.xcresult" || status=$?
-xcrun xcresulttool export attachments --path "$dir/taps.xcresult" --output-path "$out" || true
+xcrun xcresulttool export attachments --path "$dir/taps.xcresult" --output-path "$dir/all" || true
+# The export has bare ids for names: keep the pictures and the screen's contents, under their own names.
+python3 - "$dir/all" "$out" <<'PY' || true
+import json, os, re, shutil, sys
+src, out = sys.argv[1:]
+for test in json.load(open(os.path.join(src, "manifest.json"))):
+    for item in test["attachments"]:
+        name = item["suggestedHumanReadableName"]
+        if name.startswith(("Debug description", "Synthesized", "Screen Recording")):
+            continue
+        file = os.path.join(src, item["exportedFileName"])
+        kind = os.path.splitext(file)[1] or ".bin"
+        shutil.copy(file, os.path.join(out, re.sub(r"[^A-Za-z0-9]+", "-", os.path.splitext(name)[0])[:60] + kind))
+PY
 exit "$status"
