@@ -51,6 +51,12 @@ final class GlassTaps: XCTestCase {
         XCTFail("\(name) never took the tap")
     }
 
+    /// The keyboard must not push the sheet up under the status bar.
+    private func underTheClock(line: UInt = #line) {
+        XCTAssertTrue(becomes("exists == true", app.keyboards.firstMatch), "no keyboard", line: line)
+        XCTAssertGreaterThan(page("Close").frame.minY, 54, "the sheet is under the clock", line: line)
+    }
+
     func testBars() {
         // Tabs
         firstTap("Shifts")
@@ -61,9 +67,27 @@ final class GlassTaps: XCTestCase {
         app.buttons["New shift"].firstMatch.tap()
         see(page("Close"), "the sheet")
         XCTAssertTrue(becomes("exists == false OR isHittable == false", tab("Shifts")), "the tab bar stayed over the sheet")
+        underTheClock()
         picture("sheet")
         page("Close").tap()
         XCTAssertTrue(becomes("exists == true AND isHittable == true", tab("Shifts")), "the tab bar did not come back")
+
+        // Writing at the bottom of a sheet: the field stays above the keyboard
+        tab("Calendar").tap()
+        see(app.buttons["Add a block or a shift"].firstMatch, "the add button")
+        app.buttons["Add a block or a shift"].firstMatch.tap()
+        see(text("New block"), "the add sheet")
+        text("New block").tap()
+        let notes = app.webViews.textViews.firstMatch
+        see(notes, "the notes field")
+        XCTAssertTrue(becomes("exists == true", app.keyboards.firstMatch), "no keyboard")
+        notes.tap()
+        notes.typeText("Room 4")
+        picture("notes")
+        XCTAssertLessThanOrEqual(notes.frame.maxY, app.keyboards.firstMatch.frame.minY, "the notes are under the keyboard")
+        underTheClock()
+        page("Close").tap()
+        XCTAssertTrue(becomes("exists == true AND isHittable == true", tab("Settings")), "the tab bar did not come back")
 
         // The page under the bars still takes taps, and the back button works
         tab("Settings").tap()

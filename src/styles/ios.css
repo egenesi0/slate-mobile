@@ -34,6 +34,11 @@
 [data-look="ios"] .page--sub .backbar { top: calc(var(--st) + var(--bar-top)); }
 [data-look="ios"] .head .round { position: relative; z-index: 6; }
 
+/* The keyboard (--kb, src/native/keyboard.ts): sheets and pages end above it */
+[data-look="ios"] .page { bottom: var(--kb, 0px); }
+[data-look="ios"] .sheet { bottom: var(--kb, 0px); max-height: calc(100% - var(--st) - 12px - var(--kb, 0px)); }
+[data-look="ios"] .sheet::after { height: calc(90px + var(--kb, 0px)); }
+
 /* Under the view switch the days fade out instead of being cut */
 [data-look="ios"] .cal__pager { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px); mask-image: linear-gradient(to bottom, transparent, #000 12px); }
 [data-look="ios"] .cal__page { padding-top: 12px; }
@@ -69,7 +74,7 @@
 
 /* Sheets: a short one floats off the edges, a tall one is attached */
 [data-look="ios"] .sheet { border-radius: 38px 38px 0 0; }
-[data-look="ios"] .sheet--compact { left: 8px; right: 8px; bottom: 8px; max-height: calc(100% - var(--st) - 20px); border-radius: 40px; overflow: hidden; background: var(--panel); box-shadow: var(--rim), 0 10px 50px rgba(0,0,0,.28); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); }
+[data-look="ios"] .sheet--compact { left: 8px; right: 8px; bottom: calc(8px + var(--kb, 0px)); max-height: calc(100% - var(--st) - 20px - var(--kb, 0px)); border-radius: 40px; overflow: hidden; background: var(--panel); box-shadow: var(--rim), 0 10px 50px rgba(0,0,0,.28); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); }
 [data-look="ios"] .sheet--compact::after { display: none; }
 [data-look="ios"] .sheet--compact .sheet__body { padding-bottom: max(16px, calc(var(--sb) - 8px)); }
 [data-look="ios"] .sheet .round:not(.round--accent) { background: var(--fill); box-shadow: var(--rim); -webkit-backdrop-filter: none; backdrop-filter: none; }

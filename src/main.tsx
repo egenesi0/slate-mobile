@@ -6,7 +6,8 @@ import './styles/pages.css';
 import './styles/sheets.css';
 import './styles/ios.css';
 import './styles/android.css';
-import './native/platform';
+import { isNative, platform } from './native/platform';
+import { followKeyboard } from './native/keyboard';
 import './native/glass';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -17,6 +18,8 @@ import { CalendarProvider } from './calendar/CalendarProvider';
 import { DonatePrompt } from './app/DonatePrompt';
 import { ToastProvider } from './ui/controls';
 import { App } from './app/App';
+
+if (isNative && platform === 'ios') followKeyboard();
 
 async function boot() {
   await repo.load();
