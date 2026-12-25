@@ -1,0 +1,74 @@
+name: iOS screens
+
+# Builds the app for the iOS Simulator and takes a picture of each screen, in
+# light and dark mode (artifacts "screens-*"). No signing, no secrets.
+on:
+  push:
+    branches: [develop]
+    paths: ['ios/App/App/**', 'ios/App/App.xcodeproj/**', 'src/**', 'scripts/ios-*', '.github/workflows/ios-screens.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: ios-screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    name: Screens (${{ matrix.set }})
+    # The Intel image has Xcode 26, for Liquid Glass; the Apple silicon queue can drop jobs.
+    runs-on: macos-26-intel
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [light, dark, small]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - run: npm ci
+
+      - name: Build web app and copy it into the iOS project
+        run: |
+          npm run build
+          npx cap sync ios
+
+      # Same as testflight.yml: the Filesystem plugin's Swift package does not build here.
+      - name: Leave the Filesystem plugin out of the iOS build
+        run: |
+          sed -i '' '/CapacitorFilesystem/d' ios/App/CapApp-SPM/Package.swift
+          ! grep -q 'CapacitorFilesystem' ios/App/CapApp-SPM/Package.swift
+
+      - name: Build for the iOS Simulator
+        id: build
+        working-directory: ios/App
+        run: >
+          xcodebuild -project App.xcodeproj -scheme App
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath "$RUNNER_TEMP/build"
+          CODE_SIGNING_ALLOWED=NO
+          ARCHS="$(uname -m)"
+          SWIFT_ENABLE_EXPLICIT_MODULES=NO
+          build
+
+      - name: Take the pictures
+        timeout-minutes: 60
+        run: scripts/ios-screenshots.sh "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app" screens ${{ matrix.set }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-${{ matrix.set }}
+          path: screens/*.png
+          if-no-files-found: warn
