@@ -21,6 +21,10 @@ final class GlassTaps: XCTestCase {
         app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
 
+    private func becomes(_ condition: String, _ element: XCUIElement, within seconds: TimeInterval = 20) -> Bool {
+        XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: condition), object: element)], timeout: seconds) == .completed
+    }
+
     private func see(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: patience), "\(what) did not appear", file: file, line: line)
     }
@@ -38,8 +42,7 @@ final class GlassTaps: XCTestCase {
         let start = Date()
         for attempt in 1...8 {
             tab(name).tap()
-            let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: tab(name))
-            if XCTWaiter.wait(for: [selected], timeout: 5) == .completed {
+            if becomes("isSelected == true", tab(name), within: 5) {
                 print("FIRST TAP: worked at attempt \(attempt), after \(Int(Date().timeIntervalSince(start))) s")
                 return
             }
@@ -57,12 +60,10 @@ final class GlassTaps: XCTestCase {
         // A top button opens a sheet; the tab bar leaves and comes back
         app.buttons["New shift"].firstMatch.tap()
         see(page("Close"), "the sheet")
-        expectation(for: NSPredicate(format: "exists == false OR isHittable == false"), evaluatedWith: tab("Shifts"))
-        waitForExpectations(timeout: 15)
+        XCTAssertTrue(becomes("exists == false OR isHittable == false", tab("Shifts")), "the tab bar stayed over the sheet")
         picture("sheet")
         page("Close").tap()
-        expectation(for: NSPredicate(format: "exists == true AND isHittable == true"), evaluatedWith: tab("Shifts"))
-        waitForExpectations(timeout: 15)
+        XCTAssertTrue(becomes("exists == true AND isHittable == true", tab("Shifts")), "the tab bar did not come back")
 
         // The page under the bars still takes taps, and the back button works
         tab("Settings").tap()
