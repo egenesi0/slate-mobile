@@ -12,7 +12,9 @@ import type { PlacedShift, Shift } from '../lib/types';
 import { SHIFT_ICONS, type ShiftIcon, BREAK_MAX_MINUTES, SHIFT_PALETTE, SHIFT_DEFAULT_COLOR, colorKey, formatDuration, formatTime, isOvernightShift, paidShiftMinutes, shiftDurationMinutes } from '../lib/types';
 import { Dialog, Sheet } from '../ui/Sheet';
 import { Icon } from '../ui/icons';
-import { SHIFT_ICON_NAME } from '../lib/shiftIcons';
+import { Row, Swatches } from '../ui/controls';
+import { NameCard, Stepper, TimeTiles } from '../ui/fields';
+import { SHIFT_ICON_NAME, textOn } from '../lib/shiftIcons';
 import { ColourPickerSheet } from './ColourPickerSheet';
 import { ReminderField } from './ReminderField';
 
@@ -31,7 +33,7 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
   const [color, setColor] = useState(SHIFT_DEFAULT_COLOR);
   const [icon, setIcon] = useState<ShiftIcon>('day');
   const [picking, setPicking] = useState(false);
-  const [breakMin, setBreakMin] = useState('0');
+  const [brk, setBrk] = useState(0);
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [reminder, setReminder] = useState<number | null | undefined>(undefined);
@@ -45,7 +47,7 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
     setEnd(shift ? formatTime(shift.end_hour, shift.end_minute) : '13:00');
     setColor(shift?.color ?? SHIFT_DEFAULT_COLOR);
     setIcon(shift?.icon ?? 'day');
-    setBreakMin(String(shift?.break_minutes ?? 0));
+    setBrk(shift?.break_minutes ?? 0);
     setReminder(shift?.reminder_minutes);
   }, [open, shift]);
 
@@ -54,7 +56,6 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
   const [eh, em] = end.split(':').map(Number);
   const times = { start_hour: sh || 0, start_minute: sm || 0, end_hour: eh || 0, end_minute: em || 0 };
   const same = times.start_hour === times.end_hour && times.start_minute === times.end_minute;
-  const brk = Math.min(BREAK_MAX_MINUTES, Math.max(0, Math.round(Number(breakMin) || 0)));
   const duration = same ? 0 : shiftDurationMinutes(times);
   const breakTooLong = brk > 0 && brk >= duration;
 
@@ -64,13 +65,7 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
       haptics.warning();
       return;
     }
-    if (same) {
-      setError(t.shiftModal.sameTimeError);
-      haptics.warning();
-      return;
-    }
-    if (breakTooLong) {
-      setError(t.breaks.tooLong);
+    if (same || breakTooLong) {
       haptics.warning();
       return;
     }
@@ -84,115 +79,116 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
     onClose();
   };
 
-  const dayLabel = placed ? formatDate(locale, dateFromKey(placed.shift_date), 'fullDay') : '';
+  const custom = settings.customShiftColors.filter((c) => !SHIFT_PALETTE.includes(c));
+  const palette = [...SHIFT_PALETTE, ...custom];
+  const colors = palette.some((c) => c.toUpperCase() === color.toUpperCase()) ? palette : [...palette, color];
+  const stepBreak = (by: number) => {
+    haptics.tick();
+    setError('');
+    // From a value off the grid (12 min), step to the next multiple of five.
+    const next = by > 0 ? Math.floor((brk + by) / 5) * 5 : Math.ceil((brk + by) / 5) * 5;
+    setBrk(Math.min(BREAK_MAX_MINUTES, Math.max(0, next)));
+  };
+  const timeError = same ? t.shiftModal.sameTimeError : breakTooLong ? t.breaks.tooLong : '';
 
   return (
     <Sheet open onClose={onClose} title={shift ? t.shiftModal.editTitle : t.shiftModal.newTitle} onConfirm={save}>
-      <label className="fld fld--title">
-        <span className="fld__l">{t.shiftModal.name}</span>
-        <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder={t.shiftModal.namePlaceholder} maxLength={100} autoFocus={!shift} />
-      </label>
-      {error && <p className="fld__err">{error}</p>}
+      <NameCard
+        label={t.shiftModal.name}
+        value={title}
+        onChange={(v) => {
+          setTitle(v);
+          setError('');
+        }}
+        placeholder={t.shiftModal.namePlaceholder}
+        maxLength={100}
+        autoFocus={!shift}
+        className="name--shift"
+        style={{ background: color, color: textOn(color) }}
+        error={error}
+      >
+        <Icon name={SHIFT_ICON_NAME[icon]} />
+      </NameCard>
 
-      <div className="tiles pad-x">
-        <label className="tile">
-          <span className="label">{t.common.startTime}</span>
-          <span className="tile__v">{start}</span>
-          <input className="fld__overlay" type="time" value={start} step={300} onChange={(e) => e.target.value && setStart(e.target.value)} />
-        </label>
-        <Icon name="chevronRight" className="dim" />
-        <label className="tile">
-          <span className="label">{t.common.endTime}</span>
-          <span className="tile__v">{end}</span>
-          <input className="fld__overlay" type="time" value={end} step={300} onChange={(e) => e.target.value && setEnd(e.target.value)} />
-        </label>
-      </div>
-      <p className="note pad-x">
-        <Icon name="clock" />
-        {same ? t.shiftModal.sameTimeError : `${formatDuration(duration)}${isOvernightShift(times) ? `. ${t.shiftModal.overnight}` : ''}`}
-      </p>
+      <TimeTiles start={start} end={end} onStart={setStart} onEnd={setEnd} />
+      {timeError ? <p className="err" role="alert">{timeError}</p> : isOvernightShift(times) && <p className="note note--c">{t.shiftModal.overnight}</p>}
 
-      <div className="form-grp">
-        <label className="fld">
-          <span className="fld__l">{t.breaks.label}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={BREAK_MAX_MINUTES}
-            step={5}
-            value={breakMin}
-            onChange={(e) => { setBreakMin(e.target.value); setError(''); }}
-            aria-describedby="break-hint"
-          />
-        </label>
-      </div>
-      <p className={breakTooLong ? 'fld__err pad-x' : 'note pad-x'} id="break-hint">
-        {breakTooLong ? t.breaks.tooLong : t.breaks.hint}
-        {!breakTooLong && brk > 0 && <> {fill(t.breaks.withBreak, { minutes: brk })}: {formatDuration(paidShiftMinutes({ ...times, break_minutes: brk }))}</>}
-      </p>
-
-      <div className="form-grp">
+      <div className="grp">
+        <Row name={t.breaks.label}>
+          <Stepper label={t.breaks.label} unit="min" value={brk} max={BREAK_MAX_MINUTES} onChange={(v) => { setBrk(v); setError(''); }} onStep={(d) => stepBreak(d * 5)} />
+        </Row>
+        <Row name={t.breaks.paid} value={same || breakTooLong ? '–' : formatDuration(paidShiftMinutes({ ...times, break_minutes: brk }))} />
         <ReminderField value={reminder} onChange={setReminder} defaultLead={settings.notifications.leadMinutes} />
       </div>
 
-      <span className="flabel label">{t.shiftDisplay.icon}</span>
-      <div className="pad-x shift-icons" role="radiogroup" aria-label={t.shiftDisplay.icon}>
-        {SHIFT_ICONS.map((k) => (
+      <div className="card looks">
+        <div className="looks__icons" role="radiogroup" aria-label={t.shiftDisplay.icon}>
+          {SHIFT_ICONS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={icon === k}
+              aria-label={t.shiftDisplay[k]}
+              style={icon === k ? { background: color, color: textOn(color) } : undefined}
+              onClick={() => {
+                haptics.tick();
+                setIcon(k);
+              }}
+            >
+              <Icon name={SHIFT_ICON_NAME[k]} />
+            </button>
+          ))}
+        </div>
+        <Swatches
+          colors={colors}
+          value={color}
+          onChange={setColor}
+          names={(c) => {
+            const key = colorKey(c);
+            return key ? t.colors[key] : c;
+          }}
+          onAdd={() => setPicking(true)}
+          addLabel={t.colourPicker.add}
+        />
+        {custom.some((c) => c.toUpperCase() === color.toUpperCase()) && (
           <button
-            key={k}
             type="button"
-            role="radio"
-            aria-checked={icon === k}
-            className={`shift-icon${icon === k ? ' sel' : ''}`}
+            className="btn btn--danger"
             onClick={() => {
-              haptics.tick();
-              setIcon(k);
+              void repo.updateSettings({ customShiftColors: settings.customShiftColors.filter((c) => c.toUpperCase() !== color.toUpperCase()) });
+              setColor(shift && shift.color.toUpperCase() !== color.toUpperCase() ? shift.color : SHIFT_DEFAULT_COLOR);
             }}
           >
-            <Icon name={SHIFT_ICON_NAME[k]} />
-            <span>{t.shiftDisplay[k]}</span>
+            {t.colourPicker.remove}
           </button>
-        ))}
+        )}
       </div>
 
-      <span className="flabel label">{t.common.color}</span>
-      <div className="pad-x swatches" role="radiogroup" aria-label={t.common.color}>
-        {[...SHIFT_PALETTE, ...settings.customShiftColors.filter((c) => !SHIFT_PALETTE.includes(c))].map((c) => {
-          const custom = !SHIFT_PALETTE.includes(c);
-          const selected = c.toUpperCase() === color.toUpperCase();
-          const key = colorKey(c);
-          return (
-            <span key={c} className="sw-wrap">
+      {shift && (
+        <>
+          <div className="acts">
+            {placed && (
               <button
                 type="button"
-                role="radio"
-                aria-checked={selected}
-                aria-label={key ? t.colors[key] : c}
-                className={`sw${selected ? ' sel' : ''}`}
-                style={{ ['--c' as string]: c }}
-                onClick={() => {
-                  haptics.tick();
-                  setColor(c);
+                className="act"
+                onClick={async () => {
+                  await repo.unassignShift(placed.id);
+                  haptics.warning();
+                  onClose();
                 }}
-              />
-              {custom && (
-                <button
-                  type="button"
-                  className="sw-x"
-                  aria-label={t.colourPicker.remove}
-                  onClick={() => void repo.updateSettings({ customShiftColors: settings.customShiftColors.filter((x) => x !== c) })}
-                >
-                  <Icon name="close" />
-                </button>
-              )}
-            </span>
-          );
-        })}
-        <button type="button" className="sw sw-add" aria-label={t.colourPicker.add} onClick={() => setPicking(true)}>
-          <Icon name="plus" />
-        </button>
-      </div>
+              >
+                {fill(t.shiftModal.removeFrom, { day: formatDate(locale, dateFromKey(placed.shift_date), 'weekdayDay') })}
+              </button>
+            )}
+            <button type="button" className="act act--danger" onClick={() => setConfirm(true)}>
+              {t.shiftModal.deleteShift}
+            </button>
+          </div>
+          <p className="note note--c">{t.shiftModal.appliesEverywhere}</p>
+        </>
+      )}
+
       <ColourPickerSheet
         open={picking}
         onClose={() => setPicking(false)}
@@ -203,21 +199,6 @@ export function ShiftSheet({ open, shift, placed, placeOn, onClose }: {
           setPicking(false);
         }}
       />
-
-      {shift && <p className="note pad-x"><Icon name="info" />{t.shiftModal.appliesEverywhere}</p>}
-
-      {shift && (
-        <div className="pad-x sheet__foot stack">
-          {placed && (
-            <button type="button" className="btn btn--ghost btn--wide" onClick={async () => { await repo.unassignShift(placed.id); haptics.warning(); onClose(); }}>
-              {fill(t.shiftModal.removeFrom, { day: dayLabel || t.shiftModal.thisDay })}
-            </button>
-          )}
-          <button type="button" className="btn btn--danger btn--wide" onClick={() => setConfirm(true)}>
-            <Icon name="trash" /> {t.shiftModal.deleteShift}
-          </button>
-        </div>
-      )}
       <Dialog
         open={confirm}
         onClose={() => setConfirm(false)}

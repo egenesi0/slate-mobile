@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon backgrounds, one per accent. Written by scripts/make-assets.mjs. -->
 <resources>
-    <!-- Behind the adaptive launcher icons: the same near-black as the icon tile, so the tile edge is invisible. -->
-    <color name="launcher_background">#F7F6F1</color>
-    <!-- OLED icons: the pure black of the OLED theme. -->
-    <color name="launcher_background_oled">#F7F6F1</color>
+    <color name="launcher_periwinkle">#8FA8FF</color>
+    <color name="launcher_teal">#6BB6A3</color>
+    <color name="launcher_lime">#D4EE5E</color>
+    <color name="launcher_violet">#BB86FC</color>
+    <color name="launcher_apricot">#E49C69</color>
+    <color name="launcher_amber">#E0B84C</color>
+    <color name="launcher_sage">#8BC48A</color>
+    <color name="launcher_pink">#E58FB4</color>
+    <color name="launcher_coral">#F0785A</color>
+    <color name="launcher_chalk">#F0EEE8</color>
 </resources>

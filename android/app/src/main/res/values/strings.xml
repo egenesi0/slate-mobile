@@ -4,4 +4,16 @@
     <string name="title_activity_main">Slate</string>
     <string name="package_name">com.egenesio.slate</string>
     <string name="custom_url_scheme">com.egenesio.slate</string>
+    <!-- Widget names and descriptions, the same as widgets.names and widgets.hints in src/i18n/dictionaries. -->
+    <string name="widget_next">Next shift</string>
+    <string name="widget_next_hint">What you are on now, or what comes next</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_today_hint">The day hour by hour</string>
+    <string name="widget_week">Week</string>
+    <string name="widget_week_hint">Seven days, one row each</string>
+    <string name="widget_month">Month</string>
+    <string name="widget_month_hint">The whole month in colour</string>
+    <string name="widget_hours">Hours</string>
+    <string name="widget_hours_hint">Paid hours this week</string>
+    <string name="widget_open">Open Slate</string>
 </resources>

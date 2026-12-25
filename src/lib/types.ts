@@ -236,7 +236,7 @@ export function overlapPosition(slot: OverlapSlot | undefined, half?: boolean): 
   return { left: `calc(${left}% + 1px)`, right: `calc(${right}% + 1px)` };
 }
 
-export const SHIFT_DEFAULT_COLOR = '#6BB6A3';
+export const SHIFT_DEFAULT_COLOR = '#F5B942';
 
 export function formatTime(hour: number, minute: number): string {
   return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
@@ -290,33 +290,33 @@ export function getContrastColor(hexColor: string): string {
 }
 
 export const CATEGORY_COLORS: Record<BlockCategory, string> = {
-  studio: '#BB86FC',
-  lavoro: '#E49C69',
-  lezione: '#FFD9A0',
-  altro: '#CF6679',
+  studio: '#7AB4E6',
+  lavoro: '#EE9D6B',
+  lezione: '#F09AC0',
+  altro: '#A6A6AB',
 };
 
 /** Category keys are stored data and stay Italian; their labels are in `t.categories`. */
 export const CATEGORIES: BlockCategory[] = ['studio', 'lavoro', 'lezione', 'altro'];
 
-export const COLOR_PALETTE = [
-  '#E49C69', // apricot dust
-  '#FFD9A0', // sand nougat
-  '#F2C299', // dune beach
-  '#5C3B2E', // cacao husk
-  '#BB86FC', // violet
-  '#CF6679', // rose
-  '#6BB6A3', // teal
-  '#7AA7D9', // sky blue
-];
+export const COLOR_PALETTE = ['#F5B942', '#7CC4A4', '#B79CFF', '#8FA8FF', '#FF9D8A', '#F09AC0', '#7AB4E6', '#EE9D6B'];
 
 export type ColorKey =
-  | 'apricot' | 'sand' | 'dune' | 'cacao' | 'violet' | 'raspberry' | 'teal' | 'skyBlue' | 'amber' | 'sage' | 'pink' | 'red' | 'periwinkle';
+  | 'apricot' | 'sand' | 'dune' | 'cacao' | 'violet' | 'raspberry' | 'teal' | 'skyBlue' | 'amber' | 'sage' | 'pink' | 'red' | 'periwinkle' | 'green' | 'coral' | 'blue' | 'orange' | 'grey';
 
-/** The shift colours offered by default: purple, red, green and periwinkle. */
-export const SHIFT_PALETTE = ['#BB86FC', '#E0524E', '#8BC48A', '#8FA8FF'];
+/** The shift colours offered by default. */
+export const SHIFT_PALETTE = ['#F5B942', '#7CC4A4', '#B79CFF', '#8FA8FF', '#FF9D8A'];
 
 export const COLOR_KEYS: Record<string, ColorKey> = {
+  '#F5B942': 'amber',
+  '#7CC4A4': 'green',
+  '#B79CFF': 'violet',
+  '#FF9D8A': 'coral',
+  '#F09AC0': 'pink',
+  '#7AB4E6': 'blue',
+  '#EE9D6B': 'orange',
+  '#A6A6AB': 'grey',
+  // colours of earlier versions, still in people's data
   '#E49C69': 'apricot',
   '#FFD9A0': 'sand',
   '#F2C299': 'dune',

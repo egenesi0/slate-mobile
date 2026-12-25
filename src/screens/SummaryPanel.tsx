@@ -1,17 +1,21 @@
 // The summary: the period from Settings › Summary (today's week, fortnight,
-// month or year, or the custom dates), its hours and earnings, the reports the
-// user added, and the buttons to add a report and export a PDF.
+// month or year, or the custom dates), its hours day by day, per shift and per
+// kind of block, the earnings, and the reports the user added.
 
 import { useMemo, useState } from 'react';
+import { isSameDay } from 'date-fns';
 import { repo, useData, useSettings } from '../app/store';
 import { useI18n } from '../i18n/I18n';
-import { formatDate } from '../i18n/format';
+import { fill, formatDate, formatDayRange, formatHours } from '../i18n/format';
 import { computePay, formatMoney } from '../lib/pay';
-import { CATEGORIES, CATEGORY_COLORS, SHIFT_DEFAULT_COLOR, formatDuration } from '../lib/types';
-import { dayContents, summarize } from '../lib/days';
+import { CATEGORIES, CATEGORY_COLORS, formatDuration, paidShiftMinutes, type Shift } from '../lib/types';
+import { dayContents, summarize, type DayContent } from '../lib/days';
 import { periodDays, periodFor } from '../lib/summaryRange';
 import { platform } from '../native/platform';
+import type { SummaryRange } from '../lib/summaryRange';
+import { Segmented } from '../ui/controls';
 import { Icon } from '../ui/icons';
+import { BlockTile, SectionTitle, ShiftTile } from '../ui/page';
 import { AddReportSheet, ReportCards } from './SummaryReports';
 import { PdfExportSheet } from './PdfExportSheet';
 
@@ -39,116 +43,148 @@ export function openSettingsPage(page: SettingsPageName) {
   window.dispatchEvent(new CustomEvent('slate:settings-page', { detail: { page } }));
 }
 
-export function SummaryPanel({ anchor }: { anchor: Date }) {
+interface Column {
+  key: string;
+  label: string;
+  today: boolean;
+  parts: { key: string; color: string; minutes: number; block: boolean }[];
+  total: number;
+}
+
+/** One column a day, or one a month when the period is longer than six weeks. */
+function columnsFor(contents: DayContent[], label: (d: Date, monthly: boolean) => string, now: Date): Column[] {
+  const monthly = contents.length > 42;
+  const cols = new Map<string, Column>();
+  for (const c of contents) {
+    const key = monthly ? c.key.slice(0, 7) : c.key;
+    let col = cols.get(key);
+    if (!col) cols.set(key, (col = { key, label: label(c.date, monthly), today: monthly ? key === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}` : isSameDay(c.date, now), parts: [], total: 0 }));
+    const add = (k: string, color: string, minutes: number, block: boolean) => {
+      const part = col.parts.find((p) => p.key === k);
+      if (part) part.minutes += minutes;
+      else col.parts.push({ key: k, color, minutes, block });
+      col.total += minutes;
+    };
+    for (const b of c.blocks) add(`b-${b.category}`, CATEGORY_COLORS[b.category], b.duration_minutes, true);
+    for (const s of c.shifts) if (!s.continued) add(`s-${s.placed.shift.id}`, s.placed.shift.color, paidShiftMinutes(s.placed.shift), false);
+  }
+  for (const col of cols.values()) col.parts.sort((a, b) => Number(b.block) - Number(a.block));
+  return [...cols.values()];
+}
+
+export function SummaryPanel({ anchor, exporting, onExportDone }: { anchor: Date; exporting: boolean; onExportDone: () => void }) {
   const { t, locale } = useI18n();
   const data = useData();
   const settings = useSettings();
   const [adding, setAdding] = useState(false);
-  const [exporting, setExporting] = useState(false);
+  const range = settings.summaryRange;
 
-  const period = useMemo(() => periodFor(settings.summaryRange, anchor), [settings.summaryRange, anchor]);
-  const s = useMemo(() => summarize(dayContents(data, periodDays(period))), [data, period]);
-  const hours = (m: number) => Math.round((m / 60) * 10) / 10;
+  const anchorKey = anchor.toDateString();
+  const period = useMemo(() => periodFor(range, anchor), [range, anchorKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const contents = useMemo(() => dayContents(data, periodDays(period)), [data, period]);
+  const s = useMemo(() => summarize(contents), [contents]);
   const pay = useMemo(
     () => computePay(Object.entries(s.shiftsByWeek).map(([weekStart, minutes]) => ({ weekStart, minutes })), settings.pay),
     [s, settings.pay],
   );
-  const label = `${formatDate(locale, period.start, 'dayMonth')} ${period.start.getFullYear()} – ${formatDate(locale, period.end, 'dayMonth')} ${period.end.getFullYear()}`;
+  const perShift = useMemo(() => {
+    const m = new Map<string, { shift: Shift; minutes: number }>();
+    for (const c of contents)
+      for (const seg of c.shifts) {
+        if (seg.continued) continue;
+        const e = m.get(seg.placed.shift.id) ?? { shift: seg.placed.shift, minutes: 0 };
+        e.minutes += paidShiftMinutes(seg.placed.shift);
+        m.set(seg.placed.shift.id, e);
+      }
+    return [...m.values()].sort((a, b) => b.minutes - a.minutes);
+  }, [contents]);
 
-  // The chips set the period kind; other kinds (two weeks, year, custom) stay in Settings › Summary and show as a selected chip.
-  const chipLabel = {
-    week: t.summary.thisWeek,
-    month: t.summary.thisMonth,
-    twoWeeks: t.settingsSummary.rangeTwoWeeks,
-    year: t.settingsSummary.rangeYear,
-    custom: t.settingsSummary.rangeCustom,
-  }[settings.summaryRange.kind];
+  const columns = columnsFor(
+    contents,
+    (d, monthly) => (monthly ? [...formatDate(locale, d, 'monthShort')][0].toUpperCase() : contents.length <= 7 ? [...formatDate(locale, d, 'weekdayShort')][0].toUpperCase() : String(d.getDate())),
+    anchor,
+  );
+  const max = Math.max(1, ...columns.map((c) => c.total));
+  // Every label fits up to two weeks; longer periods label the first, the last and every fifth day.
+  const showLabel = (i: number) => columns.length <= 14 || i === 0 || i === columns.length - 1 || ((i + 1) % 5 === 0 && i < columns.length - 3);
 
-  // One stacked bar: the categories, then the shifts, each as its share of the total.
-  const segments = [
-    ...CATEGORIES.map((c) => ({ key: c, name: t.categories[c], color: CATEGORY_COLORS[c], minutes: s.byCategory[c] })),
-    { key: 'shifts', name: t.common.shifts, color: SHIFT_DEFAULT_COLOR, minutes: s.shifts },
-  ].filter((seg) => seg.minutes > 0);
+  // The switch sets the period kind; the other kinds (two weeks, year, custom)
+  // are chosen in Settings › Summary and show as a third, selected option.
+  const other = { week: null, month: null, twoWeeks: t.settingsSummary.rangeTwoWeeks, year: t.settingsSummary.rangeYear, custom: formatDayRange(locale, period.start, period.end) }[range.kind];
+  const options: { value: SummaryRange['kind']; label: string }[] = [
+    { value: 'week', label: t.summary.thisWeek },
+    { value: 'month', label: t.summary.thisMonth },
+    ...(other ? [{ value: range.kind, label: other }] : []),
+  ];
 
   return (
-    <section className="summary">
-      <div className="summary__head">
-        <div className="summary__chips" role="group" aria-label={t.summaryUi.range}>
-          {(['week', 'month'] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              className={`chip summary__chip${settings.summaryRange.kind === kind ? ' sel' : ''}`}
-              aria-pressed={settings.summaryRange.kind === kind}
-              onClick={() => void repo.updateSettings({ summaryRange: { ...settings.summaryRange, kind } })}
-            >
-              {kind === 'week' ? t.summary.thisWeek : t.summary.thisMonth}
-            </button>
-          ))}
-          {settings.summaryRange.kind !== 'week' && settings.summaryRange.kind !== 'month' && (
-            <span className="chip sel summary__chip">{chipLabel}</span>
-          )}
-        </div>
-        <span className="summary__range">{label}</span>
-      </div>
+    <>
+      <Segmented label={t.summaryUi.range} value={range.kind} options={options} onChange={(kind) => void repo.updateSettings({ summaryRange: { ...range, kind } })} />
 
-      <div className="hud">
-        <div className="hud__c">
-          <span className="label">{t.summaryUi.total}</span>
-          <div className="hud__v">{hours(s.total)}<small>h</small></div>
-        </div>
-      </div>
-
-      {s.total === 0 ? (
-        <p className="summary__empty small">{t.summary.empty}</p>
-      ) : (
-        <div className="summary__bars">
-          <div className="stackbar" role="img" aria-label={segments.map((seg) => `${seg.name} ${formatDuration(seg.minutes)}`).join(', ')}>
-            {segments.map((seg) => (
-              <i key={seg.key} style={{ ['--c' as string]: seg.color, flexGrow: seg.minutes }} />
+      <section className="card total">
+        <p className="total__l">{fill(t.summary.workedPlanned, { range: formatDayRange(locale, period.start, period.end) })}</p>
+        <p className="total__n">
+          <b>{formatHours(locale, s.total)}</b> {t.summary.hours}
+        </p>
+        {s.total === 0 ? (
+          <p className="note">{t.summary.empty}</p>
+        ) : (
+          <div className="chart" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`, columnGap: columns.length <= 7 ? 8 : columns.length <= 16 ? 4 : 2 }} aria-hidden="true">
+            {columns.map((c, i) => (
+              <div key={c.key} className="chart__c">
+                <div className="chart__b">
+                  {c.parts.map((p) => (
+                    <i key={p.key} className={p.block ? 'blk' : ''} style={{ height: `${(p.minutes / max) * 100}%`, ['--c' as string]: p.color }} />
+                  ))}
+                  {c.total === 0 && <i className="none" />}
+                </div>
+                <span className={c.today ? 'today' : ''}>{showLabel(i) ? c.label : ''}</span>
+              </div>
             ))}
           </div>
-          <ul className="stackbar__legend">
-            {segments.map((seg) => (
-              <li key={seg.key} style={{ ['--c' as string]: seg.color }}>
-                <span className="k" />
-                <span className="n">{seg.name}</span>
-                <span className="v">{formatDuration(seg.minutes)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        )}
+      </section>
+
+      {s.total > 0 && (
+        <ul className="card dlist">
+          {perShift.map(({ shift, minutes }) => (
+            <li key={shift.id} className="dlist__row">
+              <ShiftTile icon={shift.icon} color={shift.color} size={30} />
+              <span className="dlist__name">{shift.title}</span>
+              <b className="syne">{formatDuration(minutes)}</b>
+            </li>
+          ))}
+          {CATEGORIES.filter((c) => s.byCategory[c] > 0).map((c) => (
+            <li key={c} className="dlist__row">
+              <BlockTile color={CATEGORY_COLORS[c]} size={30} />
+              <span className="dlist__name">{t.categories[c]}</span>
+              <b className="syne">{formatDuration(s.byCategory[c])}</b>
+            </li>
+          ))}
+        </ul>
       )}
 
       {settings.pay.hourlyRate !== null && s.shifts > 0 && (
         <div className="earn">
-          <Icon name="globe" className="earn__ic" />
-          <div className="earn__main">
-            <span className="earn__name">{t.pay.earnings}</span>
-            <span className="earn__hint">{t.summaryUi.earningsHint}</span>
-          </div>
-          <span className="earn__v">{formatMoney(pay.amount ?? 0, settings.pay.currency, locale)}</span>
+          <Icon name="wallet" />
+          <p>
+            <b>{t.pay.earnings}</b>
+            <span>{t.summaryUi.earningsHint}</span>
+          </p>
+          <strong>{formatMoney(pay.amount ?? 0, settings.pay.currency, locale)}</strong>
         </div>
       )}
 
-      <h2 className="summary__h">{t.summaryUi.reports}</h2>
+      {data.reports.length > 0 && <SectionTitle>{t.summaryUi.reports}</SectionTitle>}
       <ReportCards period={period} />
-
-      <div className="summary__actions">
-        <button type="button" className="btn btn--wide" onClick={() => setAdding(true)}>
-          <Icon name="plus" /> {t.summaryUi.addReport}
-        </button>
-        {PDF_EXPORT_AVAILABLE ? (
-          <button type="button" className="btn btn--ghost btn--wide" onClick={() => setExporting(true)}>
-            <Icon name="upload" /> {t.summaryUi.exportPdf}
-          </button>
-        ) : (
-          <p className="note"><Icon name="info" />{t.summaryUi.pdfAndroid}</p>
-        )}
-      </div>
+      <button type="button" className="btn btn--card" onClick={() => setAdding(true)}>
+        <Icon name="plus" />
+        {t.summaryUi.addReport}
+      </button>
+      {!PDF_EXPORT_AVAILABLE && <p className="note note--c">{t.summaryUi.pdfAndroid}</p>}
 
       <AddReportSheet open={adding} onClose={() => setAdding(false)} />
-      {exporting && <PdfExportSheet period={period} onClose={() => setExporting(false)} />}
-    </section>
+      {exporting && <PdfExportSheet period={period} onClose={onExportDone} />}
+    </>
   );
 }

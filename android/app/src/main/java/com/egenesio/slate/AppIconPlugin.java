@@ -19,9 +19,11 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "AppIcon")
 public class AppIconPlugin extends Plugin {
 
-    /** Colour key -> alias class suffix. Teal is the default (enabled in the manifest). */
-    private static final String[] KEYS = {"teal", "teal-oled", "lime", "lime-oled", "violet", "violet-oled", "apricot", "apricot-oled", "amber", "amber-oled", "sage", "sage-oled", "pink", "pink-oled", "coral", "coral-oled", "periwinkle", "periwinkle-oled", "chalk", "chalk-oled"};
-    private static final String[] ALIASES = {"LauncherTeal", "LauncherTealOled", "LauncherLime", "LauncherLimeOled", "LauncherViolet", "LauncherVioletOled", "LauncherApricot", "LauncherApricotOled", "LauncherAmber", "LauncherAmberOled", "LauncherSage", "LauncherSageOled", "LauncherPink", "LauncherPinkOled", "LauncherCoral", "LauncherCoralOled", "LauncherPeriwinkle", "LauncherPeriwinkleOled", "LauncherChalk", "LauncherChalkOled"};
+    /** Colour key -> alias class suffix. Periwinkle is the default (enabled in the manifest). */
+    private static final String[] KEYS = {"teal", "lime", "violet", "apricot", "amber", "sage", "pink", "coral", "periwinkle", "chalk"};
+    private static final String[] ALIASES = {"LauncherTeal", "LauncherLime", "LauncherViolet", "LauncherApricot", "LauncherAmber", "LauncherSage", "LauncherPink", "LauncherCoral", "LauncherPeriwinkle", "LauncherChalk"};
+    /** Entries of older versions; always switched off once a current one is on. */
+    private static final String[] OLD_ALIASES = {"LauncherTealOled", "LauncherLimeOled", "LauncherVioletOled", "LauncherApricotOled", "LauncherAmberOled", "LauncherSageOled", "LauncherPinkOled", "LauncherCoralOled", "LauncherPeriwinkleOled", "LauncherChalkOled"};
 
     @PluginMethod
     public void set(PluginCall call) {
@@ -42,15 +44,19 @@ public class AppIconPlugin extends Plugin {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 PackageManager.DONT_KILL_APP);
             for (int i = 0; i < ALIASES.length; i++) {
-                if (i == chosen) continue;
-                pm.setComponentEnabledSetting(
-                    new ComponentName(pkg, pkg + "." + ALIASES[i]),
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP);
+                if (i != chosen) disable(pm, pkg, ALIASES[i]);
             }
+            for (String alias : OLD_ALIASES) disable(pm, pkg, alias);
             call.resolve();
         } catch (Exception e) {
             call.reject("could not change the icon: " + e.getMessage());
         }
+    }
+
+    private static void disable(PackageManager pm, String pkg, String alias) {
+        pm.setComponentEnabledSetting(
+            new ComponentName(pkg, pkg + "." + alias),
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP);
     }
 }

@@ -1,0 +1,40 @@
+/* Names in the widget gallery: "widgets" in src/i18n/dictionaries. */
+"next.name" = "Volgende dienst";
+"next.hint" = "De dienst van nu of de volgende";
+"today.name" = "Vandaag";
+"today.hint" = "De dag van uur tot uur";
+"week.name" = "Week";
+"week.hint" = "Zeven dagen, elk een rij";
+"month.name" = "Maand";
+"month.hint" = "De hele maand in kleur";
+"hours.name" = "Uren";
+"hours.hint" = "De betaalde uren van deze week";
+
+/* Before the app has written anything. */
+"open" = "Open Slate";
+
+/* The sample in the gallery. */
+"sample.morning" = "Vroeg";
+"sample.late" = "Laat";
+"sample.night" = "Nacht";
+"sample.gym" = "Sporten";
+"text.now" = "Nu";
+"text.today" = "Vandaag";
+"text.tomorrow" = "Morgen";
+"text.dayOff" = "Vrije dag";
+"text.range" = "{start} – {end}";
+"text.allDay" = "Hele dag";
+"text.nothing" = "Niets gepland";
+"text.until" = "Tot {time}";
+"text.days" = "{n} dagen";
+"text.more" = "Nog {n}";
+"text.off" = "Vrij";
+"text.paidWeek" = "Betaalde uren deze week";
+"text.paidWeekShort" = "Betaalde uren";
+"text.others" = "{n} andere";
+"text.sum" = "{n} diensten, {h}u";
+"text.sumOne" = "1 dienst, {h}u";
+"text.noShifts" = "Geen diensten";
+"text.placeOne" = "Tik om er een te plaatsen.";
+"text.open" = "Open Slate om bij te werken";
+"text.done" = "gedaan";

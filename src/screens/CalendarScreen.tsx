@@ -1,111 +1,107 @@
-// The Calendar tab: header (today, summary, add), view switch, and the day,
-// week and month views with swipe navigation. Owns the sheets for creating
-// and editing blocks and placing shifts.
+// The Calendar tab: the title with previous and next, the view switch, and the
+// day, week, month and agenda views, turned with a finger. Owns the sheets for
+// creating and editing blocks and placing shifts.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { addDays, addMonths, differenceInCalendarDays, endOfMonth, endOfWeek, isSameDay, startOfMonth } from 'date-fns';
+import { useEffect, useMemo, useState } from 'react';
+import { addDays, addMonths, differenceInCalendarDays, endOfMonth, endOfWeek, isSameDay, isSameMonth, startOfMonth } from 'date-fns';
 import { useData, useSettings } from '../app/store';
 import { useI18n } from '../i18n/I18n';
 import { capitalize, fill, formatDate, formatDayRange } from '../i18n/format';
 import { useDeviceEvents } from '../calendar/CalendarProvider';
 import { haptics, platform } from '../native/platform';
-import type { Block, DeviceEvent, PlacedShift, ViewMode } from '../lib/types';
+import type { Block, DeviceEvent, PlacedShift, Rotation, ViewMode } from '../lib/types';
 import { dayContents, daysFrom, isoWeek, weekStart } from '../lib/days';
 import { keyFromDate } from '../lib/recurrence';
+import { textOn } from '../lib/shiftIcons';
 import { Icon } from '../ui/icons';
 import { Segmented } from '../ui/controls';
+import { RoundButton, Title } from '../ui/page';
+import { usePager } from '../ui/usePager';
 import { WeekView } from './WeekView';
 import { DayView } from './DayView';
-import { EmptyDay } from './EmptyDay';
 import { MonthView } from './MonthView';
 import { AgendaView } from './AgendaView';
+import { dayItems, dayLabel } from './DayList';
 import { BlockSheet, type BlockTarget } from '../sheets/BlockSheet';
 import { CreateSheet } from '../sheets/CreateSheet';
+import { RotationSheet } from '../sheets/RotationSheet';
 import { ShiftSheet } from '../sheets/ShiftSheet';
 import { DeviceEventSheet } from '../sheets/DeviceEventSheet';
 import { DaySheet } from '../sheets/DaySheet';
-import { goToTab } from './SummaryPanel';
 
 export interface CalendarActions {
   onSlot: (date: Date, hour: number) => void;
   onBlock: (block: Block, date: Date) => void;
   onShift: (placed: PlacedShift) => void;
   onDeviceEvent: (event: DeviceEvent) => void;
+  /** Lists the day in a sheet (detailed month). */
   onOpenDay: (date: Date) => void;
   /** Switches to the day view on that date. */
   onGoToDay: (date: Date) => void;
 }
 
-export function CalendarScreen({ onGoToShifts }: { onGoToShifts: () => void }) {
+const VIEWS: ViewMode[] = ['day', 'week', 'month', 'agenda'];
+const AGENDA_DAYS = 14;
+
+export function CalendarScreen() {
   const { t, locale } = useI18n();
   const data = useData();
   const settings = useSettings();
   const [view, setView] = useState<ViewMode>(settings.defaultView);
   const [anchor, setAnchor] = useState(() => new Date());
-  const [today, setToday] = useState(() => new Date());
-  const [slide, setSlide] = useState<'next' | 'prev' | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  /** Compact month: the day listed under the board. */
+  const [picked, setPicked] = useState<Date | null>(null);
 
   // sheets
   const [blockTarget, setBlockTarget] = useState<BlockTarget | null>(null);
   const [create, setCreate] = useState<{ date: Date; hour: number } | null>(null);
   const [shiftEdit, setShiftEdit] = useState<{ placed?: PlacedShift; placeOn?: string } | null>(null);
+  const [rotate, setRotate] = useState<{ rotation: Rotation | null; from: string } | null>(null);
   const [deviceEvent, setDeviceEvent] = useState<DeviceEvent | null>(null);
   const [daySheet, setDaySheet] = useState<Date | null>(null);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setToday(new Date()), 60_000);
-    return () => window.clearInterval(timer);
+    const tick = () => setNow(new Date());
+    const timer = window.setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, []);
 
   // range on screen
+  const todayKey = keyFromDate(now);
   const range = useMemo(() => {
-    if (view === 'month') {
-      const start = weekStart(startOfMonth(anchor));
-      const end = endOfWeek(endOfMonth(anchor), { weekStartsOn: 1 });
-      return { start, end };
-    }
-    if (view === 'agenda') return { start: anchor, end: addDays(anchor, 6) };
+    if (view === 'month') return { start: weekStart(startOfMonth(anchor)), end: endOfWeek(endOfMonth(anchor), { weekStartsOn: 1 }) };
+    if (view === 'agenda') return { start: new Date(), end: addDays(new Date(), AGENDA_DAYS - 1) };
     const start = weekStart(anchor);
     return { start, end: addDays(start, 6) };
-  }, [view, anchor]);
-  const days = useMemo(() => {
-    const n = differenceInCalendarDays(range.end, range.start) + 1;
-    return daysFrom(range.start, n);
-  }, [range]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, anchor, todayKey]);
+  const days = useMemo(() => daysFrom(range.start, differenceInCalendarDays(range.end, range.start) + 1), [range]);
   const contents = useMemo(() => dayContents(data, days), [data, days]);
   const deviceEvents = useDeviceEvents(range.start, range.end);
 
-  const go = useCallback(
-    (dir: 1 | -1) => {
+  const pageKey = view === 'day' ? keyFromDate(anchor) : view === 'agenda' ? 'agenda' : `${view}-${keyFromDate(range.start)}-${anchor.getMonth()}`;
+  const pager = usePager(
+    pageKey,
+    (dir) => {
       haptics.tick();
-      setSlide(dir === 1 ? 'next' : 'prev');
+      setPicked(null);
       setAnchor((a) => (view === 'day' ? addDays(a, dir) : view === 'month' ? addMonths(a, dir) : addDays(a, 7 * dir)));
     },
-    [view],
+    view !== 'agenda',
   );
+
   const goToday = () => {
     haptics.tick();
-    // Already on today the title does not change, so the day timeline scrolls to now instead (as on the web).
-    if (view === 'day' && isSameDay(anchor, new Date())) {
-      window.dispatchEvent(new Event('slate:scroll-now'));
-      return;
-    }
-    setSlide(null);
+    setPicked(null);
     setAnchor(new Date());
   };
-
-  // swipe
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const onTouchStart = (e: React.TouchEvent) => {
-    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (!touch.current) return;
-    const dx = e.changedTouches[0].clientX - touch.current.x;
-    const dy = e.changedTouches[0].clientY - touch.current.y;
-    touch.current = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-  };
+  const onToday = view === 'day' ? isSameDay(anchor, now) : view === 'month' ? isSameMonth(anchor, now) : view === 'agenda' || isSameDay(weekStart(anchor), weekStart(now));
+  const selected = picked ?? (isSameMonth(now, anchor) ? now : startOfMonth(anchor));
 
   const actions: CalendarActions = {
     onSlot: (date, hour) => {
@@ -115,116 +111,99 @@ export function CalendarScreen({ onGoToShifts }: { onGoToShifts: () => void }) {
     onBlock: (block, date) => setBlockTarget({ block, date }),
     onShift: (placed) => setShiftEdit({ placed }),
     onDeviceEvent: setDeviceEvent,
-    onOpenDay: (date) => {
-      if (view === 'month') setDaySheet(date);
-      else {
-        setAnchor(date);
-        setView('day');
-      }
-    },
+    onOpenDay: setDaySheet,
     onGoToDay: (date) => {
-      setSlide(null);
       setAnchor(date);
       setView('day');
     },
   };
+  // "+" adds to the day in view: the day itself, the picked day, or today when it is on screen.
+  const addDate = view === 'day' ? anchor : view === 'month' ? selected : onToday ? now : range.start;
+  const add = () => actions.onSlot(addDate, 9);
 
-  // header text
-  const monthYear = formatDate(locale, anchor, 'monthYear');
-  const year = String(anchor.getFullYear());
-  // Timeline design: the day view's title is the day. Android: "Wed 25 November" on one line.
-  // iOS: "Wednesday" with "25 November" under it. Week and month keep the month title.
-  const isAndroid = platform === 'android';
-  const dayView = view === 'day';
-  const titleMain = dayView
-    ? capitalize(formatDate(locale, anchor, isAndroid ? 'weekdayDayMonth' : 'weekdayLong'))
-    : capitalize(monthYear.replace(year, '').trim());
-  const daySub = dayView && !isAndroid ? capitalize(formatDate(locale, anchor, 'dayMonthLong')) : null;
-  // eyebrow only where it says something the title doesn't (design-notes §2); iOS week only
-  const tag =
-    view === 'week' && !isAndroid
-      ? fill(t.calendar.weekTag, { n: isoWeek(anchor), range: formatDayRange(locale, range.start, range.end) })
-      : null;
+  const title =
+    view === 'day' ? formatDate(locale, anchor, 'weekdayLong') : view === 'agenda' ? t.views.agenda : formatDate(locale, view === 'week' ? range.start : anchor, 'monthLong');
+  const subtitle =
+    view === 'day'
+      ? formatDate(locale, anchor, 'dayMonthLong')
+      : view === 'week'
+        ? fill(t.calendar.weekTag, { n: isoWeek(range.start), range: formatDayRange(locale, range.start, range.end) })
+        : view === 'month'
+          ? String(anchor.getFullYear())
+          : fill(t.calendar.fromToday, { date: formatDate(locale, now, 'dayMonthLong') });
 
-  const weekEmpty = view === 'week' && contents.every((c) => c.blocks.length === 0 && c.shifts.length === 0);
-  const dayContent = view === 'day' ? contents.find((c) => isSameDay(c.date, anchor)) : undefined;
-  const dayEmpty = !!dayContent && dayContent.blocks.length === 0 && dayContent.shifts.length === 0;
-  const monthEmpty = view === 'month' && contents.every((c) => c.blocks.length === 0 && c.shifts.length === 0);
-  // Agenda is shown on Android only for now (the design's iOS screens are not built yet).
-  const viewOptions: ViewMode[] = ['day', 'week', 'month', 'agenda'];
+  const dayKey = keyFromDate(anchor);
+  const day = contents.find((c) => c.key === dayKey) ?? { date: anchor, key: dayKey, blocks: [], shifts: [], minutes: 0 };
 
   return (
-    <div className="screen cal" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <header className="cal-head">
-        <div className="cal-head__bar">
-          <button type="button" className="gbtn cal-head__today" onClick={goToday} aria-label={t.calendar.today}>
-            <Icon name="calendarCheck" className="android-only" />
-            <span className="ios-only">{t.calendar.today}</span>
-          </button>
-          <div className="cal-head__title">
-            {tag && <span className="tag">{tag}</span>}
-            <h1 className="h-page">
-              {dayView ? titleMain : <>{titleMain} <span className="acc">{year}</span></>}
-            </h1>
-            {daySub && <p className="cal-head__sub">{daySub}</p>}
-          </div>
-          <div className="cal-head__nav">
-            <button type="button" className="gbtn round" onClick={() => go(-1)} aria-label={t.calendar.previous}>
-              <Icon name="chevronLeft" />
-            </button>
-            <button type="button" className="gbtn round" onClick={() => go(1)} aria-label={t.calendar.next}>
-              <Icon name="chevronRight" />
-            </button>
-          </div>
-          {/* iOS: one glass capsule with the summary and add buttons, split by a hairline (design/ios/dark/04-day.png). */}
-          <div className="cal-head__cap ios-only">
-            <button type="button" className="cal-head__cap-btn" onClick={() => goToTab('summary')} aria-label={t.summary.title}>
-              <Icon name="chart" />
-            </button>
-            <span className="cal-head__sep" aria-hidden="true" />
-            <button type="button" className="cal-head__cap-btn" onClick={() => actions.onSlot(view === 'day' ? anchor : isSameDay(range.start, weekStart(today)) ? today : range.start, 9)} aria-label={t.calendar.add}>
-              <Icon name="plus" />
-            </button>
+    <div className="cal">
+      <div className="cal__top">
+        <div>
+          <Title right={platform === 'android' ? undefined : <RoundButton icon="plus" label={t.calendar.add} onClick={add} />}>{capitalize(title)}</Title>
+          <div className="cal__line">
+            <p className="ell">{subtitle}</p>
+            {!onToday && (
+              <button type="button" className="link" onClick={goToday}>
+                {t.calendar.today}
+              </button>
+            )}
+            {view !== 'agenda' && (
+              <>
+                <button type="button" className="arrow" onClick={() => pager.go(-1)} aria-label={t.calendar.previous}>
+                  <Icon name="chevronLeft" />
+                </button>
+                <button type="button" className="arrow" onClick={() => pager.go(1)} aria-label={t.calendar.next}>
+                  <Icon name="chevronRight" />
+                </button>
+              </>
+            )}
           </div>
         </div>
-        <Segmented
-          label={t.calendar.view}
-          value={view}
-          onChange={(v) => {
-            setSlide(null);
-            setView(v);
-          }}
-          options={viewOptions.map((v) => ({ value: v, label: t.views[v] }))}
-        />
-      </header>
-
-      <div key={`${view}-${range.start.getTime()}-${view === 'day' ? anchor.getTime() : ''}`} className={`cal-body${slide ? ` slide-${slide}` : ''}`}>
-        {view === 'week' && (
-          <WeekView contents={contents} deviceEvents={deviceEvents} today={today} actions={actions} empty={weekEmpty} onNewShift={() => setShiftEdit({})} />
-        )}
+        <Segmented label={t.calendar.view} value={view} onChange={setView} options={VIEWS.map((v) => ({ value: v, label: t.views[v] }))} />
         {view === 'day' && (
-          <DayView
-            anchor={anchor}
-            contents={contents}
-            deviceEvents={deviceEvents}
-            today={today}
-            actions={actions}
-            onPickDay={(d) => {
-              haptics.tick();
-              setSlide(d > anchor ? 'next' : 'prev');
-              setAnchor(d);
-            }}
-          />
+          <div className="strip">
+            {contents.map((c) => {
+              const shift = c.shifts.find((s) => !s.continued)?.placed.shift;
+              const today = isSameDay(c.date, now);
+              const sel = c.key === dayKey;
+              return (
+                <button
+                  key={c.key}
+                  type="button"
+                  className={`strip__d${sel ? ' sel' : ''}${today ? ' today' : ''}`}
+                  style={shift ? { background: shift.color, color: textOn(shift.color) } : undefined}
+                  onClick={() => {
+                    if (sel) return;
+                    haptics.tick();
+                    setAnchor(c.date);
+                  }}
+                  aria-label={dayLabel(t, locale, c.date, dayItems(t, c.date, c, deviceEvents, actions, true), today)}
+                  aria-pressed={sel}
+                  aria-current={today ? 'date' : undefined}
+                >
+                  <small>{[...formatDate(locale, c.date, 'weekdayShort')][0].toUpperCase()}</small>
+                  <b>{c.date.getDate()}</b>
+                </button>
+              );
+            })}
+          </div>
         )}
-        {dayEmpty && <EmptyDay onNewEvent={() => actions.onSlot(anchor, 9)} onNewShift={() => setShiftEdit({ placeOn: keyFromDate(anchor) })} />}
-        {view === 'month' && <MonthView anchor={anchor} contents={contents} deviceEvents={deviceEvents} today={today} actions={actions} />}
-        {monthEmpty && <p className="lede cal-empty">{t.calendar.emptyMonth}</p>}
-        {view === 'agenda' && <AgendaView contents={contents} deviceEvents={deviceEvents} today={today} actions={actions} />}
       </div>
 
-      <button type="button" className="fab android-only" onClick={() => actions.onSlot(view === 'day' ? anchor : today, 9)} aria-label={t.calendar.add}>
-        <Icon name="plus" />
-      </button>
+      <div className="cal__pager" ref={pager.frame} {...pager.handlers}>
+        <div className="cal__page" ref={pager.page}>
+          {view === 'day' && <DayView date={anchor} day={day} deviceEvents={deviceEvents} now={now} actions={actions} />}
+          {view === 'week' && <WeekView contents={contents} deviceEvents={deviceEvents} now={now} actions={actions} />}
+          {view === 'month' && <MonthView anchor={anchor} contents={contents} deviceEvents={deviceEvents} now={now} actions={actions} selected={selected} onSelect={(d) => { haptics.tick(); setPicked(d); }} />}
+          {view === 'agenda' && <AgendaView contents={contents} deviceEvents={deviceEvents} now={now} actions={actions} />}
+        </div>
+      </div>
+
+      {platform === 'android' && (
+        <button type="button" className="fab" onClick={add} aria-label={t.calendar.add}>
+          <Icon name="plus" />
+        </button>
+      )}
 
       <CreateSheet
         context={create}
@@ -238,7 +217,10 @@ export function CalendarScreen({ onGoToShifts }: { onGoToShifts: () => void }) {
           setCreate(null);
           setShiftEdit({ placeOn: dateKey });
         }}
-        onManageShifts={onGoToShifts}
+        onRotation={(rotation, from) => {
+          setCreate(null);
+          setRotate({ rotation, from });
+        }}
       />
       <BlockSheet target={blockTarget} onClose={() => setBlockTarget(null)} />
       <ShiftSheet
@@ -248,6 +230,7 @@ export function CalendarScreen({ onGoToShifts }: { onGoToShifts: () => void }) {
         placeOn={shiftEdit?.placeOn ?? null}
         onClose={() => setShiftEdit(null)}
       />
+      <RotationSheet open={rotate !== null} rotation={rotate?.rotation ?? null} from={rotate?.from} onClose={() => setRotate(null)} />
       <DeviceEventSheet event={deviceEvent} onClose={() => setDeviceEvent(null)} />
       <DaySheet
         date={daySheet}

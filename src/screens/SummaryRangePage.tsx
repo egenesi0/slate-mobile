@@ -8,6 +8,7 @@ import { dateFromKey, keyFromDate } from '../lib/recurrence';
 import { type SummaryRange } from '../lib/summaryRange';
 import { Group, Row } from '../ui/controls';
 import { ChoiceRow } from '../ui/ChoiceRow';
+import { Icon } from '../ui/icons';
 
 export function SummaryRangePage() {
   const { t, locale } = useI18n();
@@ -38,7 +39,7 @@ export function SummaryRangePage() {
       <Group>
         {kindOptions.map((o) => (
           <Row key={o.value} name={o.label} onClick={() => choose(o.value)}>
-            <span className={`radio${o.on ? ' on' : ''}`} aria-hidden="true" />
+            {o.on && <Icon name="check" className="choice__ck" />}
           </Row>
         ))}
       </Group>
@@ -59,7 +60,6 @@ export function SummaryRangePage() {
         </Group>
       )}
 
-
       {range.kind === 'month' && (
         <Group>
           <ChoiceRow icon="calendar" name={t.settingsSummary.startDay} ariaLabel={t.settingsSummary.startDay} value={String(range.monthDay)}
@@ -67,7 +67,6 @@ export function SummaryRangePage() {
             options={days.map((d) => ({ value: String(d), label: String(d) }))} />
         </Group>
       )}
-
 
       {range.kind === 'custom' && (
         <Group footer={t.settingsSummary.customHint}>

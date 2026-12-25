@@ -16,11 +16,15 @@ const DATE_STYLES = {
   fullDay: { weekday: 'long', day: 'numeric', month: 'long' },
   /** "lunedì 3 nov" */
   dayShortMonth: { weekday: 'long', day: 'numeric', month: 'short' },
-  /** "lun 3 novembre" (Android day title) */
-  weekdayDayMonth: { weekday: 'short', day: 'numeric', month: 'long' },
-  /** "lunedì" (iOS day title) */
+  /** "lunedì 3" */
+  weekdayDay: { weekday: 'long', day: 'numeric' },
+  /** "novembre" */
+  monthLong: { month: 'long' },
+  /** "lun 3 nov" */
+  shortDay: { weekday: 'short', day: 'numeric', month: 'short' },
+  /** "lunedì" (day title) */
   weekdayLong: { weekday: 'long' },
-  /** "3 novembre" (iOS day subtitle) */
+  /** "3 novembre" (day subtitle) */
   dayMonthLong: { day: 'numeric', month: 'long' },
   /** "novembre 2026" */
   monthYear: { month: 'long', year: 'numeric' },
@@ -59,4 +63,9 @@ export function capitalize(text: string): string {
 export function weekdayNames(locale: Locale): string[] {
   // 1 January 2024 was a Monday.
   return Array.from({ length: 7 }, (_, i) => capitalize(formatDate(locale, new Date(2024, 0, 1 + i), 'weekdayShort')));
+}
+
+/** Hours as a decimal in the reader's notation: "37.5", "37,5". */
+export function formatHours(locale: Locale, minutes: number): string {
+  return new Intl.NumberFormat(INTL_TAGS[locale], { maximumFractionDigits: 1 }).format(minutes / 60);
 }

@@ -1,13 +1,12 @@
-// Bottom sheet (DESIGN.md: dialog as bottom sheet on phones). Registers an
-// Android back handler while open, closes on Escape and on the scrim.
-// Header chrome differs per platform only through CSS (styles/ios.css,
-// styles/android.css): iOS round ✕ / title centred / round ✓, Android ✕ +
-// title / filled "Save" button.
+// Bottom sheet. It follows the finger when its top is dragged, closes on a flick
+// or past half way, and can be caught again while it moves. Registers an Android
+// back handler while open; also closes on Escape and on the dimmed background.
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { pushBackHandler } from '../native/platform';
-import { Icon } from './icons';
+import { Spring, Tracker, project } from './motion';
+import { RoundButton } from './page';
 import { useI18n } from '../i18n/I18n';
 
 export function useBackHandler(active: boolean, handler: () => void) {
@@ -32,7 +31,7 @@ interface SheetProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
-  /** Shows the confirm button (✓ on iOS, "Save" on Android). */
+  /** Shows the confirm button (✓). */
   onConfirm?: () => void;
   confirmLabel?: string;
   confirmDisabled?: boolean;
@@ -41,27 +40,107 @@ interface SheetProps {
   className?: string;
 }
 
-export function Sheet({ open, onClose, title, children, onConfirm, confirmLabel, confirmDisabled, compact, className = '' }: SheetProps) {
+export function Sheet({ open, ...props }: SheetProps) {
+  useBackHandler(open, props.onClose);
+  return open ? <OpenSheet {...props} /> : null;
+}
+
+/** Slides a copy of the closed sheet away, so whatever closed it can unmount at once. */
+function slideOut(overlay: HTMLElement, from: number, velocity: number) {
+  const sheet = overlay.querySelector<HTMLElement>('.sheet')!;
+  const height = sheet.offsetHeight;
+  const scroll = overlay.querySelector('.sheet__body')?.scrollTop ?? 0;
+  const ghost = overlay.cloneNode(true) as HTMLElement;
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  ghost.style.pointerEvents = 'none';
+  document.body.append(ghost);
+  const ghostSheet = ghost.querySelector<HTMLElement>('.sheet')!;
+  const ghostScrim = ghost.querySelector<HTMLElement>('.scrim')!;
+  ghost.querySelector('.sheet__body')!.scrollTop = scroll;
+  const spring = new Spring(from, (y) => {
+    ghostSheet.style.transform = `translateY(${y}px)`;
+    ghostScrim.style.opacity = String(Math.max(0, 1 - y / height));
+  });
+  spring.to(height + 40, { response: 0.34, velocity, onRest: () => ghost.remove() });
+}
+
+function OpenSheet({ onClose, title, children, onConfirm, confirmLabel, confirmDisabled, compact, className = '' }: Omit<SheetProps, 'open'>) {
   const { t } = useI18n();
-  useBackHandler(open, onClose);
-  if (!open) return null;
+  const overlay = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
+  const spring = useRef<Spring | null>(null);
+  const drag = useRef<{ id: number; startY: number; from: number; track: Tracker } | null>(null);
+  const exitVelocity = useRef(0);
+  // Read before the content mounts: a name field may take the focus at once.
+  const [trigger] = useState(() => document.activeElement as HTMLElement | null);
+
+  useLayoutEffect(() => {
+    const root = overlay.current!;
+    const el = sheet.current!;
+    const mountedAt = performance.now();
+    const s = new Spring(el.offsetHeight + 40, (y) => {
+      el.style.transform = `translateY(${y}px)`;
+      scrim.current!.style.opacity = String(Math.min(1, Math.max(0, 1 - y / el.offsetHeight)));
+    });
+    spring.current = s;
+    s.set(s.x);
+    s.to(0, { response: 0.38 });
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    return () => {
+      s.stop();
+      // React's development double mount closes at once: nothing to slide away.
+      if (performance.now() - mountedAt > 60) slideOut(root, s.x, exitVelocity.current);
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if ((e.target as Element).closest('button') || !e.isPrimary) return;
+    spring.current!.stop();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const track = new Tracker();
+    track.add(e.clientY, e.timeStamp);
+    drag.current = { id: e.pointerId, startY: e.clientY, from: spring.current!.x, track };
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    d.track.add(e.clientY, e.timeStamp);
+    const y = d.from + e.clientY - d.startY;
+    spring.current!.set(y >= 0 ? y : (y * 60) / (60 - y));
+  };
+  const onPointerUp = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    const v = e.type === 'pointercancel' ? 0 : d.track.velocity(e.timeStamp);
+    const s = spring.current!;
+    if (s.x + project(v) > sheet.current!.offsetHeight * 0.45) {
+      exitVelocity.current = v;
+      onClose();
+      // A sheet that asks before closing stays: put it back.
+      requestAnimationFrame(() => {
+        exitVelocity.current = 0;
+        if (sheet.current) s.to(0, { velocity: 0 });
+      });
+    } else {
+      s.to(0, { velocity: v, damping: Math.abs(v) > 400 ? 0.86 : 1 });
+    }
+  };
+
   return createPortal(
-    <div className="overlay" role="presentation">
-      <div className="scrim" onClick={onClose} />
-      <div className={`sheet${compact ? ' sheet--compact' : ''} ${className}`} role="dialog" aria-modal="true" aria-label={title}>
-        <div className="sheet__bar">
-          <button type="button" className="sheet__close" onClick={onClose} aria-label={t.common.close}>
-            <Icon name="close" />
-          </button>
-          <h2 className="sheet__title">{title}</h2>
-          {onConfirm ? (
-            <button type="button" className="sheet__ok" onClick={onConfirm} disabled={confirmDisabled} aria-label={confirmLabel ?? t.common.save}>
-              <Icon name="check" />
-              <span>{confirmLabel ?? t.common.save}</span>
-            </button>
-          ) : (
-            <span className="sheet__spacer" />
-          )}
+    <div className="overlay" role="presentation" ref={overlay}>
+      <div className="scrim" onClick={onClose} ref={scrim} />
+      <div ref={sheet} tabIndex={-1} className={`sheet${compact ? ' sheet--compact' : ''} ${className}`} role="dialog" aria-modal="true" aria-label={title}>
+        <div className="sheet__top" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+          <div className="sheet__grab" />
+          <div className="sheet__bar">
+            <RoundButton icon="close" label={t.common.close} onClick={onClose} />
+            <h2 className="sheet__title">{title}</h2>
+            {onConfirm ? <RoundButton icon="check" label={confirmLabel ?? t.common.save} onClick={onConfirm} disabled={confirmDisabled} accent /> : <span />}
+          </div>
         </div>
         <div className="sheet__body">{children}</div>
       </div>

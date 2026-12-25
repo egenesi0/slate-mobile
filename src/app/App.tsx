@@ -9,6 +9,7 @@ import { ShiftsScreen } from '../screens/ShiftsScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { Onboarding } from '../screens/Onboarding';
 import { startNotifications } from '../notify/notifications';
+import { startWidgets } from '../native/widgets';
 import { syncAppIconOnStart } from '../native/appIcon';
 import { Icon, type IconName } from '../ui/icons';
 import { useToast } from '../ui/controls';
@@ -16,7 +17,7 @@ import { useToast } from '../ui/controls';
 type Tab = 'calendar' | 'shifts' | 'summary' | 'settings';
 const TABS: { id: Tab; icon: IconName }[] = [
   { id: 'calendar', icon: 'calendar' },
-  { id: 'shifts', icon: 'briefcase' },
+  { id: 'shifts', icon: 'rota' },
   { id: 'summary', icon: 'chart' },
   { id: 'settings', icon: 'settings' },
 ];
@@ -30,18 +31,21 @@ export function App() {
   useEffect(() => {
     applyAppearance(settings);
     return onSystemThemeChange(() => applyAppearance(repo.getSnapshot().settings));
-  }, [settings.theme, settings.accent, settings.oled]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [settings.theme, settings.accent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => setHapticsEnabled(settings.haptics), [settings.haptics]);
 
   // The launcher icon follows the saved choice (Android; see syncAppIconOnStart).
   useEffect(() => {
     const s = repo.getSnapshot().settings;
-    syncAppIconOnStart(iconKeyFor(s.accent, s.oled));
+    syncAppIconOnStart(iconKeyFor(s.accent));
   }, []);
 
   // Reminders, the new-version notice and taps on them; reschedules after every change.
   useEffect(() => startNotifications(() => setTab('settings')), []);
+
+  // The home-screen widgets show what the app writes for them.
+  useEffect(() => startWidgets(), []);
 
   // Other screens ask for a tab with a 'slate:navigate' event (see goToTab in SummaryPanel).
   useEffect(() => {
@@ -74,12 +78,12 @@ export function App() {
   return (
     <div className="app" data-tab={tab}>
       <main className="app__main">
-        {tab === 'calendar' && <CalendarScreen onGoToShifts={() => setTab('shifts')} />}
+        {tab === 'calendar' && <CalendarScreen />}
         {tab === 'shifts' && <ShiftsScreen />}
         {tab === 'summary' && <SummaryScreen />}
         {tab === 'settings' && <SettingsScreen />}
       </main>
-      <nav className="tabbar" aria-label={t.nav.calendar}>
+      <nav className="tabbar" aria-label={t.nav.menu}>
         {TABS.map((x) => (
           <button
             key={x.id}
@@ -91,7 +95,9 @@ export function App() {
               setTab(x.id);
             }}
           >
-            <span className="tabbar__icon"><Icon name={x.icon} /></span>
+            <span className="tabbar__icon">
+              <Icon name={x.icon} />
+            </span>
             <span>{t.nav[x.id]}</span>
           </button>
         ))}

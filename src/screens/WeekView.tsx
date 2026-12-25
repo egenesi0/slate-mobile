@@ -1,108 +1,100 @@
-import { useCallback, useMemo } from 'react';
+// The week as a rota: days are rows, hours run across. Tapping a row opens the
+// day. A caption under each bar says in words what the bars show.
+
 import { isSameDay } from 'date-fns';
 import type { CSSProperties } from 'react';
-import type { DeviceEvent, OverlapSlot } from '../lib/types';
-import { deviceEventsForDay, layoutOverlaps } from '../lib/types';
-import { compactHours, type DayContent } from '../lib/days';
+import type { DeviceEvent } from '../lib/types';
+import { formatTime } from '../lib/types';
+import { summarize, type DayContent } from '../lib/days';
+import { SHIFT_ICON_NAME, textOn } from '../lib/shiftIcons';
 import { useI18n } from '../i18n/I18n';
-import { formatDate } from '../i18n/format';
+import { formatDate, formatHours } from '../i18n/format';
+import { Icon } from '../ui/icons';
 import type { CalendarActions } from './CalendarScreen';
-import { AllDayChip, BlockCard, DeviceCard, MIN_CARD_MINUTES, ShiftCard } from './cards';
-import { HourGrid } from './HourGrid';
-import { EmptyWeek } from './EmptyWeek';
+import { dayItems, dayLabel, type DayItem } from './DayList';
 
-const HOUR = 48;
+const TICKS = [0, 6, 12, 18, 24];
+const pct = (m: number) => `${(m / 1440) * 100}%`;
+const short = (time: string) => time.replace(/:00/g, '');
 
-/**
- * Week columns are ~48px wide on a phone, too narrow to split. Shifts are
- * drawn full width as a background band; blocks and device events sit on top,
- * inset a few px on days with a shift so its dashed edge stays visible.
- * Overlapping items cascade: each later one is shifted right and drawn above,
- * so every card keeps at least ~55% of the column and the earlier card's
- * title stays readable above it (design-notes §3).
- */
-function cascade(slot: OverlapSlot | undefined, inset: number): { pos: CSSProperties; stacked: boolean } {
-  const left = (extra: string) => `calc(${extra}${inset + 1.5}px)`;
-  if (!slot || slot.cols <= 1) return { pos: { left: left(''), right: '1.5px' }, stacked: false };
-  const step = Math.min(35, 45 / (slot.cols - 1));
-  return { pos: { left: left(`${slot.col * step}% + `), right: '1.5px', zIndex: 2 + slot.col }, stacked: slot.col > 0 };
-}
+export function WeekView({ contents, deviceEvents, now, actions }: { contents: DayContent[]; deviceEvents: DeviceEvent[]; now: Date; actions: CalendarActions }) {
+  const { t, locale } = useI18n();
+  const total = summarize(contents);
+  const blocks = total.total - total.shifts;
 
-export function WeekView({ contents, deviceEvents, today, actions, empty, onNewShift }: {
-  contents: DayContent[];
-  deviceEvents: DeviceEvent[];
-  today: Date;
-  actions: CalendarActions;
-  empty: boolean;
-  onNewShift: () => void;
-}) {
-  const { locale } = useI18n();
-  const device = useMemo(() => contents.map((c) => deviceEventsForDay(deviceEvents, c.key)), [contents, deviceEvents]);
-  const todayIndex = contents.findIndex((c) => isSameDay(c.date, today));
-  const hasAllDay = device.some((d) => d.allDay.length > 0);
-
-  const scrollToMorning = useCallback((el: HTMLDivElement | null) => {
-    if (el) el.scrollTop = Math.max(0, Math.min(new Date().getHours() - 1, 8)) * HOUR;
-  }, []);
+  const caption = (items: DayItem[]) =>
+    items
+      .filter((it) => !it.continued)
+      .map((it) => {
+        if (it.kind !== 'shift') return it.start < 0 || it.earlier ? it.title : `${it.title} ${formatTime(Math.floor(it.start / 60), it.start % 60)}`;
+        // the bar already carries the name when there is room for it
+        return it.end - it.start < 240 ? `${it.title} ${short(it.time)}` : short(it.time);
+      })
+      .join(', ');
 
   return (
-    <div className="week">
-      <div className="days">
-        <span />
-        {contents.map((c, i) => {
-          const we = i >= 5;
-          return (
-            <button key={c.key} type="button" className={`days__d${i === todayIndex ? ' today' : ''}${we ? ' we' : ''}`} onClick={() => actions.onOpenDay(c.date)} aria-label={formatDate(locale, c.date, 'fullDay')}>
-              <span className="days__wd">{formatDate(locale, c.date, 'weekdayShort').replace('.', '')}</span>
-              <span className="days__n">{c.date.getDate()}</span>
-              <span className="days__hrs">{compactHours(c.minutes) || ' '}</span>
-            </button>
-          );
-        })}
-      </div>
-      {hasAllDay && (
-        <div className="allday">
-          <span />
-          {device.map((d, i) => (
-            <div key={i} className="allday__cell">
-              {d.allDay.slice(0, 2).map((e) => (
-                <AllDayChip key={e.id} event={e} onClick={() => actions.onDeviceEvent(e)} />
-              ))}
-            </div>
+    <>
+      <div className="rota">
+        <div className="rota__ticks" aria-hidden="true">
+          {TICKS.map((h) => (
+            <span key={h} style={{ left: pct(h * 60) }}>
+              {formatTime(h % 24, 0)}
+            </span>
           ))}
         </div>
-      )}
-      <div className="week__scroll" ref={scrollToMorning}>
-        <HourGrid hourHeight={HOUR} columns={7} todayIndex={todayIndex} onSlot={(col, hour) => actions.onSlot(contents[col].date, hour)}>
-          {contents.map((c, i) => {
-            const dev = device[i].timed;
-            const inset = c.shifts.length > 0 ? 5 : 0;
-            const slots = layoutOverlaps([
-              ...c.blocks.map((b) => {
-                const s = b.start_hour * 60 + b.start_minute;
-                return { key: `b:${b.id}`, start: s, end: s + Math.max(b.duration_minutes, MIN_CARD_MINUTES) };
-              }),
-              ...dev.map((g) => ({ key: `d:${g.event.id}`, start: g.start, end: Math.max(g.end, g.start + MIN_CARD_MINUTES) })),
-            ]);
-            const px = (m: number) => (m / 60) * HOUR;
+        <div className="card rota__card">
+          {contents.map((c) => {
+            const today = isSameDay(c.date, now);
+            const items = dayItems(t, c.date, c, deviceEvents, actions, true);
+            const shifts = items.filter((it) => it.kind === 'shift');
+            const others = items.filter((it) => it.kind !== 'shift' && it.start >= 0);
+            const text = caption(items);
             return (
-              <div key={c.key} className="grid__items" style={{ ['--col' as string]: i }}>
-                {c.shifts.map((s) => (
-                  <ShiftCard key={`${s.placed.id}${s.continued ? '+' : ''}`} seg={s} p={{ top: px(s.start), height: Math.max(px(s.end - s.start), 18), pos: { left: '1.5px', right: '1.5px', zIndex: 1 } }} onClick={() => actions.onShift(s.placed)} />
-                ))}
-                {c.blocks.map((b) => {
-                  const s = b.start_hour * 60 + b.start_minute;
-                  return <BlockCard key={b.id} block={b} p={{ top: px(s), height: Math.max(px(Math.min(b.duration_minutes, 1440 - s)), 18), ...cascade(slots.get(`b:${b.id}`), inset) }} onClick={() => actions.onBlock(b, c.date)} />;
-                })}
-                {dev.map((g) => (
-                  <DeviceCard key={g.event.id} event={g.event} p={{ top: px(g.start), height: Math.max(px(g.end - g.start), 18), ...cascade(slots.get(`d:${g.event.id}`), inset) }} onClick={() => actions.onDeviceEvent(g.event)} />
-                ))}
-              </div>
+              <button key={c.key} type="button" className={`rota__row${today ? ' today' : ''}`} onClick={() => actions.onGoToDay(c.date)} aria-label={dayLabel(t, locale, c.date, items, today)} aria-current={today ? 'date' : undefined}>
+                <span className="rota__day">
+                  <small>{formatDate(locale, c.date, 'weekdayShort').replace('.', '')}</small>
+                  <b>{c.date.getDate()}</b>
+                </span>
+                <span className="rota__track">
+                  {shifts.map((it) => {
+                    const long = it.end - it.start >= 240;
+                    const runsOn = it.end === 1440;
+                    return (
+                      <span key={it.k} className={`bar${it.continued ? ' bar--from' : ''}${runsOn ? ' bar--on' : ''}${long ? '' : ' bar--tiny'}`} style={{ left: pct(it.start), width: `calc(${pct(it.end - it.start)} - 1px)`, background: it.color, color: textOn(it.color) }}>
+                        <Icon name={SHIFT_ICON_NAME[it.icon!]} />
+                        {long && <b>{it.continued ? short(it.time) : it.title}</b>}
+                      </span>
+                    );
+                  })}
+                  {others.map((it) => {
+                    const over = shifts.some((s) => s.start < it.end && s.end > it.start);
+                    const style: CSSProperties = { left: pct(it.start), width: `calc(${pct(it.end - it.start)} - 1px)`, ['--c' as string]: it.color };
+                    return <i key={it.k} className={`bit bit--${it.kind}${over ? ' bit--over' : ''}`} style={style} />;
+                  })}
+                  {items.length === 0 && <span className="rota__off">{t.rotation.off}</span>}
+                  <small className="rota__cap">{text}</small>
+                  {today && <i className="rota__now" style={{ left: pct(now.getHours() * 60 + now.getMinutes()) }} />}
+                </span>
+              </button>
             );
           })}
-        </HourGrid>
+        </div>
       </div>
-      {empty && <EmptyWeek onNewEvent={() => actions.onSlot(todayIndex >= 0 ? today : contents[0].date, 9)} onNewShift={onNewShift} weekTag={null} />}
+      <div className="stats">
+        <Stat label={t.common.shifts} value={formatHours(locale, total.shifts)} unit={t.calendar.hoursShort} />
+        <Stat label={t.calendar.blocks} value={formatHours(locale, blocks)} unit={t.calendar.hoursShort} />
+      </div>
+    </>
+  );
+}
+
+export function Stat({ label, value, unit }: { label: string; value: string; unit: string }) {
+  return (
+    <div className="card stat">
+      <span>{label}</span>
+      <p>
+        <b>{value}</b> {unit}
+      </p>
     </div>
   );
 }

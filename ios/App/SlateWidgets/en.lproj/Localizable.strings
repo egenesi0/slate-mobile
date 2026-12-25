@@ -1,0 +1,40 @@
+/* Names in the widget gallery: "widgets" in src/i18n/dictionaries. */
+"next.name" = "Next shift";
+"next.hint" = "What you are on now, or what comes next";
+"today.name" = "Today";
+"today.hint" = "The day hour by hour";
+"week.name" = "Week";
+"week.hint" = "Seven days, one row each";
+"month.name" = "Month";
+"month.hint" = "The whole month in colour";
+"hours.name" = "Hours";
+"hours.hint" = "Paid hours this week";
+
+/* Before the app has written anything. */
+"open" = "Open Slate";
+
+/* The sample in the gallery. */
+"sample.morning" = "Morning";
+"sample.late" = "Late";
+"sample.night" = "Night";
+"sample.gym" = "Gym";
+"text.now" = "Now";
+"text.today" = "Today";
+"text.tomorrow" = "Tomorrow";
+"text.dayOff" = "Day off";
+"text.range" = "{start} to {end}";
+"text.allDay" = "All day";
+"text.nothing" = "Nothing planned";
+"text.until" = "Until {time}";
+"text.days" = "{n} days";
+"text.more" = "{n} more";
+"text.off" = "Off";
+"text.paidWeek" = "Paid hours this week";
+"text.paidWeekShort" = "Paid this week";
+"text.others" = "{n} others";
+"text.sum" = "{n} shifts, {h}h";
+"text.sumOne" = "1 shift, {h}h";
+"text.noShifts" = "No shifts";
+"text.placeOne" = "Tap to place one.";
+"text.open" = "Open Slate to update";
+"text.done" = "done";

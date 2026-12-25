@@ -91,9 +91,8 @@ export function PdfExportSheet({ period, onClose }: { period: Period; onClose: (
 
   return (
     <Sheet open onClose={onClose} title={t.pdf.title} onConfirm={share} confirmLabel={busy ? t.pdf.preparing : t.pdf.share} confirmDisabled={busy}>
-      {/* Simpler layout (design 18): the period and the layout first; the rest is one tap away. */}
+      {/* The period and the layout first; the rest is one tap away. */}
       <Group label={t.pdf.view}>
-        <Row icon="layout" name={t.pdf.view} stack>
           <Segmented<PdfView>
             label={t.pdf.view}
             value={view}
@@ -104,20 +103,19 @@ export function PdfExportSheet({ period, onClose }: { period: Period; onClose: (
               { value: 'year', label: t.pdf.year },
             ]}
           />
-        </Row>
       </Group>
 
       <Group label={t.pdf.range}>
         <Row icon="calendar" name={t.pdf.range} value={rangeLabel} />
       </Group>
 
-      <button type="button" className="btn btn--text btn--wide pdf-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+      <button type="button" className="btn btn--plain" aria-expanded={more} onClick={() => setMore((m) => !m)}>
         {more ? t.pdf.lessOptions : t.pdf.moreOptions}
       </button>
 
       {more && (<>
       <Group label={t.pdf.shifts}>
-        <Row icon="briefcase" name={t.pdf.all}>
+        <Row icon="rota" name={t.pdf.all}>
           <Switch label={t.pdf.all} checked={shiftIds === null} onChange={(on) => on && setShiftIds(null)} />
         </Row>
         {data.shifts.map((s) => (
@@ -136,7 +134,6 @@ export function PdfExportSheet({ period, onClose }: { period: Period; onClose: (
       </Group>
 
       <Group label={t.pdf.text}>
-        <Row icon="layout" name={t.pdf.text} stack>
           <Segmented<PdfText>
             label={t.pdf.text}
             value={text}
@@ -147,7 +144,6 @@ export function PdfExportSheet({ period, onClose }: { period: Period; onClose: (
               { value: 'empty', label: t.pdf.textEmpty },
             ]}
           />
-        </Row>
       </Group>
 
       <Group label={t.pdf.header}>
@@ -159,7 +155,7 @@ export function PdfExportSheet({ period, onClose }: { period: Period; onClose: (
               maxLength={80}
               aria-label={t.pdf.headerLine.replace('{n}', String(i + 1))}
               onChange={(e) => setHeader((h) => h.map((x, j) => (j === i ? e.target.value : x)))}
-              style={{ width: '100%', boxSizing: 'border-box', background: 'none', border: 0, color: 'inherit', font: 'inherit', padding: '6px 0' }}
+              className="line"
             />
           </Row>
         ))}

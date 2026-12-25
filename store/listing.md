@@ -40,7 +40,7 @@ Slate can show events from the calendars on your phone next to your blocks, read
 YOUR DATA STAYS ON YOUR PHONE
 There is no Slate account and no server that stores your plans. Export a backup file whenever you want and import it on another phone. Slate has no ads and no tracking.
 
-Light and dark themes, a choice of accent colours with matching home-screen icons, OLED black, and six languages: English, Italiano, Español, Français, Nederlands and 日本語.
+Light and dark themes, a choice of accent colours with matching home-screen icons, and six languages: English, Italiano, Español, Français, Nederlands and 日本語.
 ```
 
 ## Italiano (it-IT)
@@ -79,7 +79,7 @@ Slate può mostrare accanto ai blocchi gli eventi dei calendari del telefono, in
 I TUOI DATI RESTANO SUL TELEFONO
 Non esiste un account Slate né un server che conserva i tuoi piani. Esporta un file di backup quando vuoi e importalo su un altro telefono. Slate non ha pubblicità né tracciamento.
 
-Temi chiaro e scuro, una scelta di colori d'accento con icone coordinate sulla schermata Home, nero OLED e sei lingue: English, Italiano, Español, Français, Nederlands e 日本語.
+Temi chiaro e scuro, una scelta di colori d'accento con icone coordinate sulla schermata Home e sei lingue: English, Italiano, Español, Français, Nederlands e 日本語.
 ```
 
 ## Category, contact and privacy

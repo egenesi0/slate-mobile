@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon glyph. Written by scripts/make-assets.mjs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:scaleX="0.6667" android:scaleY="0.6667" android:translateX="170.6" android:translateY="170.6">
+        <path android:fillColor="#0F1222" android:pathData="M504,236h216a80,80 0 0 1 0,160h-216a80,80 0 0 1 0,-160zM404,432h216a80,80 0 0 1 0,160h-216a80,80 0 0 1 0,-160zM304,628h216a80,80 0 0 1 0,160h-216a80,80 0 0 1 0,-160zM720,628a80,80 0 0 1 0,160a80,80 0 0 1 0,-160z" />
+    </group>
+</vector>

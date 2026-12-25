@@ -1,6 +1,4 @@
-// Create / edit a Slate block (the web app's BlockModal). Fields render as
-// grouped rows with value pills on iOS and outlined fields on Android, from
-// the same markup (.fld). Native date/time inputs open the OS pickers.
+// Create / edit a Slate block (the web app's BlockModal).
 
 import { useEffect, useState } from 'react';
 import { repo, useSettings } from '../app/store';
@@ -9,12 +7,19 @@ import { fill, formatDate, weekdayNames } from '../i18n/format';
 import { haptics } from '../native/platform';
 import { dateFromKey, keyFromDate, weekOffsetForDate } from '../lib/recurrence';
 import type { Block, BlockCategory, BlockFormData, RecurrenceType } from '../lib/types';
-import { CATEGORIES, CATEGORY_COLORS, COLOR_PALETTE, DURATION_OPTIONS, blockEndTime, colorKey, formatDuration, formatTime } from '../lib/types';
+import { CATEGORIES, CATEGORY_COLORS, COLOR_PALETTE, blockEndTime, colorKey, formatDuration, formatTime } from '../lib/types';
 import { Dialog, Sheet } from '../ui/Sheet';
-import { Row, Swatches } from '../ui/controls';
-import { Icon } from '../ui/icons';
+import { ChoiceRow } from '../ui/ChoiceRow';
+import { Swatches } from '../ui/controls';
+import { DateRow, NameCard, TimeTiles } from '../ui/fields';
 import type { DeleteScope } from '../data/repository';
 import { ReminderField } from './ReminderField';
+
+/** From one "HH:MM" to the next time the clock shows the other. */
+const minutesBetween = (from: string, to: string) => {
+  const [a, b] = [from, to].map((v) => v.split(':').map(Number)).map(([h, m]) => h * 60 + m);
+  return (b - a + 1440) % 1440;
+};
 
 export interface BlockTarget {
   /** Editing: the occurrence that was tapped (series id, shown week). */
@@ -37,16 +42,17 @@ export function BlockSheet({ target, onClose }: { target: BlockTarget | null; on
   const [weekday, setWeekday] = useState(0);
   const [start, setStart] = useState('09:00');
   const [duration, setDuration] = useState(60);
+  const [endPicked, setEndPicked] = useState(false);
   const [repeat, setRepeat] = useState<'none' | RecurrenceType>('none');
   const [repeatEnd, setRepeatEnd] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState<'plain' | 'series' | null>(null);
-  const [scope, setScope] = useState<DeleteScope>('current');
   const [reminder, setReminder] = useState<number | null | undefined>(undefined);
 
   useEffect(() => {
     if (!target) return;
+    setEndPicked(false);
     const b = target.block;
     setError('');
     setConfirm(null);
@@ -81,12 +87,15 @@ export function BlockSheet({ target, onClose }: { target: BlockTarget | null; on
 
   const [sh, sm] = start.split(':').map(Number);
   const end = blockEndTime({ start_hour: sh || 0, start_minute: sm || 0, duration_minutes: duration });
-  const durations = DURATION_OPTIONS.includes(duration) ? DURATION_OPTIONS : [...DURATION_OPTIONS, duration].sort((a, b) => a - b);
   const editingSeries = !!editing?.is_recurring;
 
   const save = async () => {
     if (!title.trim()) {
       setError(t.blockModal.titleRequired);
+      haptics.warning();
+      return;
+    }
+    if (duration < 5) {
       haptics.warning();
       return;
     }
@@ -122,98 +131,103 @@ export function BlockSheet({ target, onClose }: { target: BlockTarget | null; on
 
   const pushNote = settings.calendar.push ? t.calendarSync.pushNote : null;
 
+  /** Moving the end changes the length; an end before the start is on the next day. */
+  const changeEnd = (value: string) => {
+    setDuration(minutesBetween(start, value));
+    setEndPicked(true);
+    setError('');
+  };
+  /** Moving the start carries the end along, unless the end was picked by hand. */
+  const changeStart = (value: string) => {
+    if (endPicked) setDuration(minutesBetween(value, formatTime(end.hour, end.minute)));
+    setStart(value);
+  };
+  const nextDay = (sh || 0) * 60 + (sm || 0) + duration > 1440;
+  // Colours outside the palette (an older one, or a category's grey) are offered too.
+  const colors = [...COLOR_PALETTE];
+  for (const c of [editing?.color, color]) if (c && !colors.some((x) => x.toUpperCase() === c.toUpperCase())) colors.push(c);
+  const colorName = (c: string) => {
+    const k = colorKey(c);
+    return k ? t.colors[k] : c;
+  };
+
   return (
     <Sheet open onClose={onClose} title={editing ? t.blockModal.editTitle : t.blockModal.newTitle} onConfirm={save}>
-      <label className="fld fld--title">
-        <span className="fld__l">{t.blockModal.title}</span>
-        <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder={t.blockModal.titlePlaceholder} maxLength={200} autoFocus={!editing} enterKeyHint="done" />
-      </label>
-      {error && <p className="fld__err">{error}</p>}
+      <NameCard
+        label={t.blockModal.title}
+        value={title}
+        onChange={(v) => {
+          setTitle(v);
+          setError('');
+        }}
+        placeholder={t.blockModal.titlePlaceholder}
+        maxLength={200}
+        autoFocus={!editing}
+        className="name--block"
+        style={{ ['--c' as string]: color }}
+        error={error}
+      />
 
-      <span className="flabel label">{t.blockModal.category}</span>
-      <div className="chips">
+      <div className="cats" role="radiogroup" aria-label={t.blockModal.category}>
         {CATEGORIES.map((c) => (
-          <button key={c} type="button" className={`chip${c === category ? ' sel' : ''}`} style={{ ['--c' as string]: CATEGORY_COLORS[c] }} onClick={() => { haptics.tick(); setCategory(c); setColor(CATEGORY_COLORS[c]); }}>
-            <Icon name="check" className="chip__check" />
-            <span className="dot" />
+          <button
+            key={c}
+            type="button"
+            role="radio"
+            aria-checked={c === category}
+            className={c === category ? 'on' : ''}
+            onClick={() => {
+              haptics.tick();
+              setCategory(c);
+              setColor(CATEGORY_COLORS[c]);
+            }}
+          >
+            <i className="sq" style={{ ['--c' as string]: CATEGORY_COLORS[c] }} />
             {t.categories[c]}
           </button>
         ))}
       </div>
-
-      <span className="flabel label">{t.common.color}</span>
-      <div className="pad-x">
-        <Swatches colors={COLOR_PALETTE} value={color} onChange={setColor} names={(c) => { const k = colorKey(c); return k ? t.colors[k] : c; }} />
+      <div className="card swline">
+        <Swatches colors={colors} value={color} onChange={setColor} names={colorName} columns={colors.length} />
       </div>
 
-      <div className="form-grp">
+      <TimeTiles start={start} end={formatTime(end.hour, end.minute)} onStart={changeStart} onEnd={changeEnd} />
+      {duration < 5 && <p className="err" role="alert">{t.shiftModal.sameTimeError}</p>}
+      {nextDay && <p className="note note--c">{formatDuration(duration)} {t.shiftsView.nextDay}</p>}
+
+      <div className="grp">
         {editingSeries ? (
-          <label className="fld">
-            <span className="fld__l">{t.blockModal.day}</span>
-            <select value={weekday} onChange={(e) => setWeekday(Number(e.target.value))}>
-              {weekdayNames(locale).map((n, i) => <option key={i} value={i}>{n}</option>)}
-            </select>
-          </label>
+          <ChoiceRow name={t.blockModal.day} ariaLabel={t.blockModal.day} value={String(weekday)} onChange={(v) => setWeekday(Number(v))} options={weekdayNames(locale).map((n, i) => ({ value: String(i), label: n }))} />
         ) : (
-          <label className="fld">
-            <span className="fld__l">{t.blockModal.date}</span>
-            <span className="fld__show">{date ? formatDate(locale, dateFromKey(date), 'dayShortMonth') : ''}</span>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-          </label>
+          <DateRow name={t.blockModal.date} value={date} onChange={(v) => v && setDate(v)} />
         )}
-        <label className="fld">
-          <span className="fld__l">{t.common.startTime}</span>
-          {/* the WebView may render <input type=time> in 12h; show our own 24h value over it */}
-          <span className="fld__show">{start}</span>
-          <input className="fld__overlay" type="time" value={start} step={300} onChange={(e) => e.target.value && setStart(e.target.value)} />
-        </label>
-        <label className="fld">
-          <span className="fld__l">{t.blockModal.duration}</span>
-          <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
-            {durations.map((d) => <option key={d} value={d}>{formatDuration(d)}</option>)}
-          </select>
-        </label>
-        <div className="fld fld--static ios-only">
-          <span className="fld__l">{t.common.endTime}</span>
-          <span className="fld__v">{formatTime(end.hour, end.minute)}</span>
-        </div>
-      </div>
-
-      <div className="form-grp">
+        <ChoiceRow
+          name={t.blockModal.repeat}
+          ariaLabel={t.blockModal.repeat}
+          value={repeat}
+          onChange={(v) => setRepeat(v as typeof repeat)}
+          options={[
+            { value: 'none', label: t.blockModal.repeatNone },
+            { value: 'weekly', label: t.blockModal.weekly },
+            { value: 'monthly', label: t.blockModal.monthly },
+          ]}
+        />
+        {repeat !== 'none' && <DateRow name={t.blockModal.repeatEnd} value={repeatEnd} onChange={setRepeatEnd} empty={t.blockModal.never} min={date} />}
         <ReminderField value={reminder} onChange={setReminder} defaultLead={settings.notifications.leadMinutes} />
       </div>
-
-      <div className="form-grp">
-        <label className="fld">
-          <span className="fld__l">{t.blockModal.repeat}</span>
-          <select value={repeat} onChange={(e) => setRepeat(e.target.value as typeof repeat)}>
-            <option value="none">{t.blockModal.repeatNone}</option>
-            <option value="weekly">{t.blockModal.weekly}</option>
-            <option value="monthly">{t.blockModal.monthly}</option>
-          </select>
-        </label>
-        {repeat !== 'none' && (
-          <label className="fld">
-            <span className="fld__l">{t.blockModal.repeatEnd}</span>
-            <span className="fld__show">{repeatEnd ? `${t.blockModal.until} ${formatDate(locale, dateFromKey(repeatEnd), 'dayMonth')}` : t.blockModal.never}</span>
-            <input type="date" value={repeatEnd} min={date} onChange={(e) => setRepeatEnd(e.target.value)} aria-label={t.blockModal.repeatEndDate} />
-          </label>
-        )}
-        <label className="fld fld--notes">
-          <span className="fld__l">{t.blockModal.notes}</span>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={5000} />
-        </label>
-      </div>
-
-      {editingSeries && <p className="note pad-x"><Icon name="repeat" />{t.blockModal.seriesHint}</p>}
-      {pushNote && <p className="note pad-x"><Icon name="calendarCheck" />{pushNote}</p>}
+      <textarea className="card notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={5000} placeholder={t.blockModal.notes} aria-label={t.blockModal.notes} />
 
       {editing && (
-        <div className="pad-x sheet__foot">
-          <button type="button" className="btn btn--danger btn--wide" onClick={() => setConfirm(editing.is_recurring ? 'series' : 'plain')}>
-            <Icon name="trash" /> {t.blockModal.deleteEvent}
+        <div className="acts">
+          <button type="button" className="act act--danger" onClick={() => setConfirm(editing.is_recurring ? 'series' : 'plain')}>
+            {t.blockModal.deleteEvent}
           </button>
         </div>
+      )}
+      {(editingSeries || pushNote) && (
+        <p className="note note--c">
+          {editingSeries && t.blockModal.seriesHint} {pushNote}
+        </p>
       )}
 
       <Dialog
@@ -223,25 +237,25 @@ export function BlockSheet({ target, onClose }: { target: BlockTarget | null; on
         message={t.blockModal.confirmDelete}
         actions={[{ label: t.common.delete, kind: 'danger', onClick: () => void remove() }]}
       />
-      {/* Delete a repeating block: choose what to delete, then Delete (design/android 13). */}
+      {/* Deleting a repeating block: one tap picks how much of it goes. */}
       <Sheet open={confirm === 'series'} onClose={() => setConfirm(null)} title={t.blockModal.deleteWhat} compact>
-        {series && <p className="sheet__sub label">{fill(t.blockModal.occurrenceOf, { date: formatDate(locale, target.date, 'fullDay') })}</p>}
-        <div className="rows pad-x">
-          {([
-            { value: 'current', label: t.blockModal.deleteCurrent },
-            { value: 'this-and-following', label: t.blockModal.deleteFollowing },
-            { value: 'all', label: t.blockModal.deleteAll },
-          ] as { value: DeleteScope; label: string }[]).map((o) => (
-            <Row key={o.value} name={o.label} onClick={() => setScope(o.value)}>
-              <span className={`radio${scope === o.value ? ' on' : ''}`} aria-hidden="true" />
-            </Row>
+        {series && <p className="note note--c">{fill(t.blockModal.occurrenceOf, { date: formatDate(locale, target.date, 'fullDay') })}</p>}
+        <div className="acts">
+          {(
+            [
+              ['current', t.blockModal.deleteCurrent],
+              ['this-and-following', t.blockModal.deleteFollowing],
+              ['all', t.blockModal.deleteAll],
+            ] as [DeleteScope, string][]
+          ).map(([value, label]) => (
+            <button key={value} type="button" className="act act--danger" onClick={() => void remove(value)}>
+              {label}
+            </button>
           ))}
         </div>
-        <div className="pad-x sheet__foot">
-          <button type="button" className="btn btn--danger btn--wide" onClick={() => void remove(scope)}>
-            <Icon name="trash" /> {t.common.delete}
-          </button>
-        </div>
+        <button type="button" className="btn btn--keep" onClick={() => setConfirm(null)}>
+          {t.blockModal.keep}
+        </button>
       </Sheet>
     </Sheet>
   );

@@ -1,31 +1,35 @@
 // Create / edit a rotation: a repeating cycle of shifts (or days off), placed
-// on the calendar from a chosen day (Timeline design, screen 15). "Place on
-// calendar" saves the rotation and places it. Placing never removes shifts
+// on the calendar from a chosen day. "Place" saves the rotation and places it. Placing never removes shifts
 // that are already there; days that already hold the same shift are skipped.
 
 import { useEffect, useState } from 'react';
+import { addDays } from 'date-fns';
 import { repo, useData } from '../app/store';
 import { useI18n } from '../i18n/I18n';
 import { fill } from '../i18n/format';
 import { dateFromKey, keyFromDate } from '../lib/recurrence';
 import type { Rotation } from '../lib/types';
 import { ROTATION_MAX_DAYS, ROTATION_MIN_DAYS } from '../lib/types';
-import { haptics, platform } from '../native/platform';
+import { haptics } from '../native/platform';
 import { Dialog, Sheet } from '../ui/Sheet';
+import { ChoiceRow } from '../ui/ChoiceRow';
 import { useToast } from '../ui/controls';
+import { DateRow, NameCard } from '../ui/fields';
+import { SHIFT_ICON_NAME, textOn } from '../lib/shiftIcons';
 import { Icon } from '../ui/icons';
 
-const LENGTHS = [2, 3, 4, 5, 6, 7, 10, 14, 21, 28].filter((n) => n >= ROTATION_MIN_DAYS && n <= ROTATION_MAX_DAYS);
+const LENGTHS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 21, 28].filter((n) => n >= ROTATION_MIN_DAYS && n <= ROTATION_MAX_DAYS);
 const WEEKS = [1, 2, 4, 8, 12, 26];
 
-export function RotationSheet({ open, rotation, onClose }: { open: boolean; rotation: Rotation | null; onClose: () => void }) {
+export function RotationSheet({ open, rotation, from: startOn, onClose }: { open: boolean; rotation: Rotation | null; /** Day the "Start on" row opens with; today when left out. */ from?: string; onClose: () => void }) {
   const { t } = useI18n();
   const data = useData();
   const toast = useToast();
   const [title, setTitle] = useState('');
   const [pattern, setPattern] = useState<(string | null)[]>([null, null, null, null]);
   const [from, setFrom] = useState(keyFromDate(new Date()));
-  const [weeks, setWeeks] = useState(1);
+  const [weeks, setWeeks] = useState(4);
+  const [picked, setPicked] = useState(0);
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
 
@@ -35,13 +39,18 @@ export function RotationSheet({ open, rotation, onClose }: { open: boolean; rota
     setConfirm(false);
     setTitle(rotation?.title ?? '');
     setPattern(rotation ? [...rotation.pattern] : [null, null, null, null]);
-    setFrom(keyFromDate(new Date()));
-    setWeeks(1);
-  }, [open, rotation]);
+    setFrom(startOn ?? keyFromDate(new Date()));
+    setWeeks(4);
+    setPicked(0);
+  }, [open, rotation, startOn]);
 
   if (!open) return null;
 
-  const changeLength = (n: number) => setPattern((prev) => Array.from({ length: n }, (_, i) => prev[i] ?? null));
+  const lengths = LENGTHS.includes(pattern.length) ? LENGTHS : [...LENGTHS, pattern.length].sort((a, b) => a - b);
+  const changeLength = (n: number) => {
+    setPattern((prev) => Array.from({ length: n }, (_, i) => prev[i] ?? null));
+    setPicked((p) => Math.min(p, n - 1));
+  };
   const setDay = (i: number, shiftId: string | null) => setPattern((prev) => prev.map((v, j) => (j === i ? shiftId : v)));
 
   /** Checks the form and saves the rotation. Returns the saved rotation's id, or null if the form is not valid. */
@@ -84,71 +93,90 @@ export function RotationSheet({ open, rotation, onClose }: { open: boolean; rota
     onClose();
   };
 
-  const shiftLabel = (id: string) => data.shifts.find((x) => x.id === id)?.title ?? '';
+  const shiftById = new Map(data.shifts.map((x) => [x.id, x]));
+  const long = pattern.length > 8;
+  // What "Place" would add: worked days in the range that do not already hold the same shift.
+  const taken = new Set(data.assignments.map((x) => `${x.shift_id}@${x.shift_date}`));
+  const start = dateFromKey(from);
+  const count = Array.from({ length: weeks * 7 }, (_, i) => pattern[i % pattern.length] && `${pattern[i % pattern.length]}@${keyFromDate(addDays(start, i))}`).filter((k) => k && !taken.has(k)).length;
 
   return (
-    // Android: one bottom button, "Place on calendar" (design 15). iOS keeps the header check to save.
-    <Sheet open onClose={onClose} title={rotation ? t.rotation.editTitle : t.rotation.newTitle} onConfirm={platform === 'android' ? undefined : save}>
-      <label className="fld fld--title">
-        <span className="fld__l">{t.rotation.name}</span>
-        <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder={t.rotation.namePlaceholder} maxLength={100} autoFocus={!rotation} />
-      </label>
-      {error && <p className="fld__err">{error}</p>}
+    <Sheet open onClose={onClose} title={rotation ? t.rotation.editTitle : t.rotation.newTitle} onConfirm={save}>
+      <NameCard
+        label={t.rotation.name}
+        value={title}
+        onChange={(v) => {
+          setTitle(v);
+          setError('');
+        }}
+        placeholder={t.rotation.namePlaceholder}
+        maxLength={100}
+        autoFocus={!rotation}
+        error={error}
+      />
 
-      <div className="rot">
-        <div className="rot-row">
-          <span className="rot-row__name">{t.rotation.cycle}</span>
-          <span className="rot-row__value">{fill(t.rotation.days, { n: pattern.length })}</span>
-          <select className="rot-hit" value={pattern.length} onChange={(e) => changeLength(Number(e.target.value))} aria-label={t.rotation.cycle}>
-            {LENGTHS.map((n) => <option key={n} value={n}>{fill(t.rotation.days, { n })}</option>)}
-          </select>
+      <div className="card cycle">
+        <ChoiceRow name={t.rotation.cycle} ariaLabel={t.rotation.cycle} value={String(pattern.length)} onChange={(v) => changeLength(Number(v))} options={lengths.map((n) => ({ value: String(n), label: fill(t.rotation.days, { n }) }))} />
+        <div className={`cycle__days${long ? ' cycle__days--long' : ''}`} role="radiogroup" aria-label={t.rotation.pattern}>
+          {pattern.map((id, i) => {
+            const s = id ? shiftById.get(id) : undefined;
+            const label = fill(t.rotation.day, { n: i + 1 });
+            return (
+              <button
+                key={i}
+                type="button"
+                role="radio"
+                aria-checked={i === picked}
+                aria-label={`${label}, ${s ? s.title : t.rotation.off}`}
+                className={i === picked ? 'on' : ''}
+                style={s ? { background: s.color, color: textOn(s.color) } : undefined}
+                onClick={() => {
+                  haptics.tick();
+                  setPicked(i);
+                }}
+              >
+                <small>{long ? i + 1 : label}</small>
+                {s ? <Icon name={SHIFT_ICON_NAME[s.icon]} /> : <i />}
+                {!long && <span>{s ? s.title : t.rotation.off}</span>}
+              </button>
+            );
+          })}
         </div>
-
-        <div className="rot-pattern">
-          <span className="rot-pattern__label">{t.rotation.pattern}</span>
-          <div className="rot-chips">
-            {pattern.map((shiftId, i) => (
-              <span key={i} className={`chip rot-chip${shiftId ? ' sel' : ''}`}>
-                {shiftId ? shiftLabel(shiftId) : t.rotation.off}
-                <select
-                  className="rot-hit"
-                  value={shiftId ?? ''}
-                  onChange={(e) => { setDay(i, e.target.value || null); setError(''); }}
-                  aria-label={fill(t.rotation.day, { n: i + 1 })}
-                >
-                  <option value="">{t.rotation.off}</option>
-                  {data.shifts.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-                </select>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="rot-row">
-          <span className="rot-row__name">{t.rotation.applyFrom}</span>
-          <span className="rot-row__value">{dateFromKey(from).toLocaleDateString()}</span>
-          <input className="rot-hit" type="date" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} aria-label={t.rotation.applyFrom} />
-        </div>
-
-        <div className="rot-row">
-          <span className="rot-row__name">{t.rotation.applyFor}</span>
-          <span className="rot-row__value">{weeks === 1 ? t.rotation.week : fill(t.rotation.weeks, { n: weeks })}</span>
-          <select className="rot-hit" value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} aria-label={t.rotation.applyFor}>
-            {WEEKS.map((w) => <option key={w} value={w}>{w === 1 ? t.rotation.week : fill(t.rotation.weeks, { n: w })}</option>)}
-          </select>
+        {/* The shift for the chosen day. Choosing one moves on to the next day. */}
+        <div className="cycle__pick" role="group" aria-label={fill(t.rotation.day, { n: picked + 1 })}>
+          {[...data.shifts, null].map((s) => (
+            <button
+              key={s?.id ?? 'off'}
+              type="button"
+              aria-pressed={pattern[picked] === (s?.id ?? null)}
+              onClick={() => {
+                haptics.tick();
+                setDay(picked, s?.id ?? null);
+                setPicked((p) => Math.min(pattern.length - 1, p + 1));
+                setError('');
+              }}
+            >
+              <i style={s ? { background: s.color } : undefined} />
+              {s ? s.title : t.rotation.off}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="pad-x sheet__foot stack">
-        <button type="button" className="btn btn--wide" onClick={placeOnCalendar} disabled={pattern.every((v) => v === null)}>
-          <Icon name="calendar" /> {t.rotation.apply}
+      <h3 className="h2">{t.rotation.apply}</h3>
+      <div className="grp">
+        <DateRow name={t.rotation.applyFrom} value={from} onChange={(v) => v && setFrom(v)} />
+        <ChoiceRow name={t.rotation.applyFor} ariaLabel={t.rotation.applyFor} value={String(weeks)} onChange={(v) => setWeeks(Number(v))} options={WEEKS.map((w) => ({ value: String(w), label: w === 1 ? t.rotation.week : fill(t.rotation.weeks, { n: w }) }))} />
+      </div>
+      <button type="button" className="btn" onClick={placeOnCalendar} disabled={count === 0}>
+        {count === 1 ? t.rotation.placeOne : count === 0 ? t.rotation.apply : fill(t.rotation.place, { n: count })}
+      </button>
+      {count === 0 && pattern.some((v) => v !== null) && <p className="note note--c">{t.rotation.appliedNone}</p>}
+      {rotation && (
+        <button type="button" className="btn btn--danger" onClick={() => setConfirm(true)}>
+          {t.rotation.delete}
         </button>
-        {rotation && (
-          <button type="button" className="btn btn--text btn--danger-text btn--wide" onClick={() => setConfirm(true)}>
-            <Icon name="trash" /> {t.rotation.delete}
-          </button>
-        )}
-      </div>
+      )}
       <Dialog
         open={confirm}
         onClose={() => setConfirm(false)}

@@ -9,6 +9,7 @@ import type { Report } from '../lib/reportTypes';
 import { formatDuration } from '../lib/types';
 import type { Period } from '../lib/summaryRange';
 import { haptics } from '../native/platform';
+import { Row } from '../ui/controls';
 import { Sheet } from '../ui/Sheet';
 import { Icon } from '../ui/icons';
 import type { Dictionary } from '../i18n/dictionaries';
@@ -17,9 +18,9 @@ function kindName(t: Dictionary, kind: ReportKind): string {
   return { hours: t.summaryUi.reportHours, counts: t.summaryUi.reportCounts, overtime: t.summaryUi.reportOvertime, pay: t.summaryUi.reportPay }[kind];
 }
 
-/** The icon for each report kind, as in the add-report sheet (design/android 17). */
-function kindIcon(kind: ReportKind): 'clock' | 'calendar' | 'globe' {
-  return { hours: 'clock', counts: 'calendar', overtime: 'clock', pay: 'globe' }[kind] as 'clock' | 'calendar' | 'globe';
+/** The icon for each report kind, as in the add-report sheet. */
+function kindIcon(kind: ReportKind): 'clock' | 'calendar' | 'wallet' {
+  return { hours: 'clock', counts: 'calendar', overtime: 'clock', pay: 'wallet' }[kind] as 'clock' | 'calendar' | 'wallet';
 }
 
 function kindHint(t: Dictionary, kind: ReportKind): string {
@@ -34,28 +35,22 @@ function kindHint(t: Dictionary, kind: ReportKind): string {
 /** The sheet opened by "Add report": one row per kind. */
 export function AddReportSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
-  if (!open) return null;
   return (
-    <Sheet open onClose={onClose} title={t.summaryUi.pickReport} compact>
-      <div className="rows pad-x">
+    <Sheet open={open} onClose={onClose} title={t.summaryUi.pickReport} compact>
+      <div className="grp">
         {REPORT_KINDS.map((kind) => (
-          <button
+          <Row
             key={kind}
-            type="button"
-            className="row"
+            icon={kindIcon(kind)}
+            name={kindName(t, kind)}
+            hint={kindHint(t, kind)}
+            chevron
             onClick={async () => {
               await repo.addReport(kind);
               haptics.success();
               onClose();
             }}
-          >
-            <Icon name={kindIcon(kind)} className="row__lead" />
-            <span className="row__main">
-              <span className="row__name">{kindName(t, kind)}</span>
-              <span className="row__meta">{kindHint(t, kind)}</span>
-            </span>
-            <Icon name="chevronRight" className="row__arrow" />
-          </button>
+          />
         ))}
       </div>
     </Sheet>
@@ -65,11 +60,14 @@ export function AddReportSheet({ open, onClose }: { open: boolean; onClose: () =
 /** One line of the report: label, value, and the bar showing its share. */
 function Line({ label, value, color, bar }: { label: string; value: string; color?: string; bar?: number }) {
   return (
-    <div className="srow" style={{ ['--c' as string]: color ?? 'var(--mid)' }}>
-      <span className="k" />
-      <span className="n">{label}</span>
-      <span className="b">{bar !== undefined && <i style={{ width: `${Math.min(100, bar * 100)}%` }} />}</span>
-      <span className="v">{value}</span>
+    <div className="rline">
+      <span>{label}</span>
+      <b className="syne">{value}</b>
+      {bar !== undefined && (
+        <i aria-hidden="true">
+          <i style={{ width: `${Math.min(100, bar * 100)}%`, background: color ?? 'var(--mid)' }} />
+        </i>
+      )}
     </div>
   );
 }
@@ -84,9 +82,9 @@ function ReportBody({ result }: { result: ReportResult }) {
       // Hours are durations; counts are plain numbers of days (the card title says which).
       const fmt = (v: number) => (result.kind === 'hours' ? formatDuration(v) : String(v));
       const total = result.kind === 'hours' ? result.totalMinutes : result.totalDays;
-      if (result.lines.length === 0) return <p className="summary__empty small">{t.summary.empty}</p>;
+      if (result.lines.length === 0) return <p className="note">{t.summary.empty}</p>;
       return (
-        <div className="srows">
+        <div className="rlines">
           {result.lines.map((l) => (
             <Line key={l.shiftId} label={l.title} value={fmt(l.value)} color={l.color} bar={l.value / max} />
           ))}
@@ -96,7 +94,7 @@ function ReportBody({ result }: { result: ReportResult }) {
     }
     case 'overtime':
       return (
-        <div className="srows">
+        <div className="rlines">
           <Line label={t.summaryUi.regular} value={formatDuration(result.regularMinutes)} />
           <Line label={t.summaryUi.overtimeLabel} value={formatDuration(result.overtimeMinutes)} />
           {result.overtimeAmount !== null && (
@@ -105,9 +103,9 @@ function ReportBody({ result }: { result: ReportResult }) {
         </div>
       );
     case 'pay':
-      if (result.amount === null) return <p className="note"><Icon name="info" />{t.summaryUi.noRate}</p>;
+      if (result.amount === null) return <p className="note">{t.summaryUi.noRate}</p>;
       return (
-        <div className="srows">
+        <div className="rlines">
           <Line label={t.pay.earnings} value={formatMoney(result.amount, settings.pay.currency, locale)} />
           <Line label={t.summaryUi.regular} value={formatDuration(result.regularMinutes)} />
           <Line label={t.summaryUi.overtimeLabel} value={formatDuration(result.overtimeMinutes)} />
@@ -120,20 +118,20 @@ function ReportBody({ result }: { result: ReportResult }) {
 export function ReportCards({ period }: { period: Period }) {
   const { t } = useI18n();
   const data = useData();
-  if (data.reports.length === 0) return <p className="note">{t.summaryUi.noReports}</p>;
+  if (data.reports.length === 0) return null;
   return (
-    <div className="reports">
+    <>
       {data.reports.map((report: Report) => (
-        <section key={report.id} className="report">
-          <header className="report__head">
-            <span className="label">{kindName(t, report.kind)}</span>
-            <button type="button" className="gbtn" aria-label={t.summaryUi.removeReport} onClick={() => void repo.removeReport(report.id)}>
-              <Icon name="trash" />
+        <section key={report.id} className="card report">
+          <header>
+            <h3 className="syne">{kindName(t, report.kind)}</h3>
+            <button type="button" className="arrow" aria-label={`${t.summaryUi.removeReport}: ${kindName(t, report.kind)}`} onClick={() => void repo.removeReport(report.id)}>
+              <Icon name="close" />
             </button>
           </header>
           <ReportBody result={reportFor(report.kind, data, period)} />
         </section>
       ))}
-    </div>
+    </>
   );
 }

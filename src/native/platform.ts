@@ -36,10 +36,10 @@ const WindowBackground = registerPlugin<{ setColor(o: { color: string }): Promis
 
 export function syncStatusBar(dark: boolean) {
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', dark ? '#0a0a0a' : '#fafafa');
+  meta?.setAttribute('content', dark ? '#000000' : '#ffffff');
   if (!isNative) return;
   StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {});
-  if (platform === 'android') WindowBackground.setColor({ color: dark ? '#0a0a0a' : '#fafafa' }).catch(() => {});
+  if (platform === 'android') WindowBackground.setColor({ color: dark ? '#000000' : '#ffffff' }).catch(() => {});
 }
 
 // ---------------------------------------------------------------------------

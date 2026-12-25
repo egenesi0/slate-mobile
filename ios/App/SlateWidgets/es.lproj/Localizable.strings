@@ -1,0 +1,40 @@
+/* Names in the widget gallery: "widgets" in src/i18n/dictionaries. */
+"next.name" = "Próximo turno";
+"next.hint" = "El turno en curso o el que viene después";
+"today.name" = "Hoy";
+"today.hint" = "El día hora por hora";
+"week.name" = "Semana";
+"week.hint" = "Siete días, una fila cada uno";
+"month.name" = "Mes";
+"month.hint" = "Todo el mes en color";
+"hours.name" = "Horas";
+"hours.hint" = "Las horas pagadas de la semana";
+
+/* Before the app has written anything. */
+"open" = "Abre Slate";
+
+/* The sample in the gallery. */
+"sample.morning" = "Mañana";
+"sample.late" = "Tarde";
+"sample.night" = "Noche";
+"sample.gym" = "Gimnasio";
+"text.now" = "Ahora";
+"text.today" = "Hoy";
+"text.tomorrow" = "Mañana";
+"text.dayOff" = "Día libre";
+"text.range" = "{start} – {end}";
+"text.allDay" = "Todo el día";
+"text.nothing" = "Nada previsto";
+"text.until" = "Hasta las {time}";
+"text.days" = "{n} días";
+"text.more" = "{n} más";
+"text.off" = "Libre";
+"text.paidWeek" = "Horas pagadas esta semana";
+"text.paidWeekShort" = "Horas pagadas";
+"text.others" = "Otros {n}";
+"text.sum" = "{n} turnos, {h}h";
+"text.sumOne" = "1 turno, {h}h";
+"text.noShifts" = "Sin turnos";
+"text.placeOne" = "Toca para poner uno.";
+"text.open" = "Abre Slate para actualizar";
+"text.done" = "hechas";

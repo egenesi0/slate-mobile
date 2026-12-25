@@ -1,36 +1,33 @@
-// Agenda (Android, Timeline design screen 07): the next seven days as a list,
-// each day under its own heading on a vertical spine. Read-only overview; to
-// place something, use the day or week view.
+// The next two weeks from today as a list, one group per day.
 
-import { isSameDay } from 'date-fns';
-import { useI18n } from '../i18n/I18n';
-import { capitalize, formatDate } from '../i18n/format';
+import { differenceInCalendarDays } from 'date-fns';
+import { useData } from '../app/store';
 import type { DeviceEvent } from '../lib/types';
+import { formatDuration, paidShiftMinutes } from '../lib/types';
 import type { DayContent } from '../lib/days';
+import { useI18n } from '../i18n/I18n';
+import { capitalize, fill, formatDate } from '../i18n/format';
+import { SectionTitle } from '../ui/page';
 import type { CalendarActions } from './CalendarScreen';
 import { DayList, dayItems } from './DayList';
 
-export function AgendaView({ contents, deviceEvents, today, actions }: {
-  contents: DayContent[];
-  deviceEvents: DeviceEvent[];
-  today: Date;
-  actions: CalendarActions;
-}) {
+export function AgendaView({ contents, deviceEvents, now, actions }: { contents: DayContent[]; deviceEvents: DeviceEvent[]; now: Date; actions: CalendarActions }) {
   const { t, locale } = useI18n();
+  const usesShifts = useData().shifts.length > 0;
   return (
-    <div className="agenda">
+    <>
       {contents.map((c) => {
+        const away = differenceInCalendarDays(c.date, now);
         const items = dayItems(t, c.date, c, deviceEvents, actions);
-        const isToday = isSameDay(c.date, today);
+        const paid = c.shifts.filter((s) => !s.continued).reduce((m, s) => m + paidShiftMinutes(s.placed.shift), 0);
+        const name = away === 0 ? t.calendar.today : away === 1 ? t.calendar.tomorrow : capitalize(formatDate(locale, c.date, 'weekdayDay'));
         return (
-          <section key={c.key} className={`agenda__day${isToday ? ' today' : ''}`}>
-            <h2 className="agenda__head">{capitalize(formatDate(locale, c.date, 'weekdayDayMonth'))}</h2>
-            <div className="agenda__items">
-              <DayList items={items} />
-            </div>
+          <section key={c.key} className="group">
+            <SectionTitle right={paid > 0 ? fill(t.calendar.paid, { hours: formatDuration(paid) }) : usesShifts ? t.rotation.off : undefined}>{name}</SectionTitle>
+            {items.length > 0 && <DayList items={items} />}
           </section>
         );
       })}
-    </div>
+    </>
   );
 }

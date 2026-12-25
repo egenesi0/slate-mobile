@@ -1,3 +1,5 @@
+// The Settings tab: one list, and a page for each section.
+
 import { useEffect, useRef, useState } from 'react';
 import { kv, repo, useData, useSettings } from '../app/store';
 import { ACCENT_OPTIONS, iconKeyFor, resolveTheme } from '../app/theme';
@@ -8,24 +10,28 @@ import { appVersion, haptics, isNative, platform } from '../native/platform';
 import { setAppIcon } from '../native/appIcon';
 import { exportBackup, LAST_EXPORT_KEY, readFile } from '../backup/backup';
 import { SlateRepository, type ImportError } from '../data/repository';
-import { type MonthDetailedShift, type MonthCompactShift, type MonthStyle, type Settings, type SlateData, type ThemeSetting } from '../data/schema';
+import { type MonthDetailedShift, type MonthCompactShift, type MonthStyle, type SlateData, type ThemeSetting } from '../data/schema';
 import type { ViewMode } from '../lib/types';
 import { useDeviceCalendar } from '../calendar/CalendarProvider';
 import { Group, Row, Segmented, Swatches, Switch, useToast } from '../ui/controls';
 import { ChoiceRow } from '../ui/ChoiceRow';
 import { Dialog, useBackHandler } from '../ui/Sheet';
 import { Icon } from '../ui/icons';
+import { AppMark, BackBar, SectionTitle, Title } from '../ui/page';
+import { ColourPickerSheet } from '../sheets/ColourPickerSheet';
+import { formatMoney } from '../lib/pay';
 import { CalendarPicker } from './CalendarPicker';
 import { useUpdate } from '../update/useUpdate';
 import { LEAD_OPTIONS } from '../notify/plan';
 import { leadLabel, permission, requestPermission, type PermissionState } from '../notify/notifications';
 import type { NotificationSettings } from '../data/schema';
+import { WidgetsPage } from './WidgetsPage';
 import { SummaryRangePage } from './SummaryRangePage';
 import { takePendingSettingsPage } from './SummaryPanel';
 
 /** The pages of Settings: the main list, one page per section, and the two full pages. */
-type Page = 'main' | 'appearance' | 'views' | 'pay' | 'phone' | 'backup' | 'updates' | 'about' | 'calendars' | 'notifications' | 'summary';
-const SECTION_PAGES: Page[] = ['appearance', 'views', 'pay', 'phone', 'notifications', 'summary', 'backup', 'updates', 'about'];
+type Page = 'main' | 'appearance' | 'views' | 'pay' | 'phone' | 'backup' | 'updates' | 'about' | 'calendars' | 'notifications' | 'summary' | 'widgets';
+const SECTION_PAGES: Page[] = ['appearance', 'views', 'pay', 'phone', 'notifications', 'summary', 'backup', 'updates', 'about', 'widgets'];
 
 export function SettingsScreen() {
   const { t, locale } = useI18n();
@@ -66,34 +72,33 @@ export function SettingsScreen() {
 
   const set = (patch: Parameters<typeof repo.updateSettings>[0]) => void repo.updateSettings(patch);
 
-  // The accent and the OLED setting also choose the home-screen icon. Changing the
+  // The accent also chooses the home-screen icon. Changing the
   // icon asks first, because launchers may move it (the icon picker asked the same).
-  type AppearanceChange = Partial<Pick<Settings, 'accent' | 'oled'>>;
-  const [pendingAppearance, setPendingAppearance] = useState<AppearanceChange | null>(null);
+  const [pendingAccent, setPendingAccent] = useState<string | null>(null);
+  const [pickingAccent, setPickingAccent] = useState(false);
 
   // Early returns come after every hook, so the hook order never changes between renders.
   if (page === 'calendars') return <CalendarPicker onBack={() => setPage('phone')} />;
-  const iconFor = (s: Pick<Settings, 'accent' | 'oled'>) => iconKeyFor(s.accent, s.oled);
-  const changeAppearance = (change: AppearanceChange) => {
-    const next = { accent: settings.accent, oled: settings.oled, ...change };
-    if (!isNative || iconFor(next) === iconFor(settings)) {
-      set(change);
+  const changeAccent = (accent: string) => {
+    if (!isNative || iconKeyFor(accent) === iconKeyFor(settings.accent)) {
+      set({ accent });
+      // Puts the icon right if an update changed which one is the default; does nothing when it already matches.
+      if (isNative) void setAppIcon(iconKeyFor(accent)).catch(() => {});
       return;
     }
-    setPendingAppearance(change);
+    setPendingAccent(accent);
   };
-  const confirmAppearance = async () => {
-    const change = pendingAppearance;
-    setPendingAppearance(null);
-    if (!change) return;
-    const next = { accent: settings.accent, oled: settings.oled, ...change };
+  const confirmAccent = async () => {
+    const accent = pendingAccent;
+    setPendingAccent(null);
+    if (!accent) return;
     try {
-      await setAppIcon(iconFor(next));
+      await setAppIcon(iconKeyFor(accent));
     } catch {
       toast(t.appIcon.failed, 'warn');
       return;
     }
-    set(change);
+    set({ accent });
     haptics.success();
   };
   const setCal = (patch: Partial<typeof settings.calendar>) => set({ calendar: { ...settings.calendar, ...patch } });
@@ -135,6 +140,8 @@ export function SettingsScreen() {
     return o ? t.colors[o.name] : t.settings.customColor;
   };
 
+  const rangeLabel = { week: t.settingsSummary.rangeWeek, twoWeeks: t.settingsSummary.rangeTwoWeeks, month: t.settingsSummary.rangeMonth, year: t.settingsSummary.rangeYear, custom: t.settingsSummary.rangeCustom }[settings.summaryRange.kind];
+
   // Swatches show the light shade in the light theme; the stored value stays the dark one.
   const swatchShade = (hex: string) => (resolveTheme(settings.theme) === 'light' ? (ACCENT_OPTIONS.find((o) => o.value === hex.toUpperCase())?.light ?? hex) : hex);
   const presets = ACCENT_OPTIONS.map((o) => o.value);
@@ -148,125 +155,138 @@ export function SettingsScreen() {
     phone: { title: t.settingsPages.phone.title, lede: t.settingsPages.phone.lede },
     backup: { title: t.settingsPages.backup.title, lede: t.settingsPages.backup.lede },
     updates: { title: t.settingsPages.updates.title, lede: t.settingsPages.updates.lede },
+    widgets: { title: t.settings.widgets, lede: t.widgets.lede },
     about: { title: t.settingsPages.about.title, lede: t.settingsPages.about.lede },
   };
 
   return (
-    <div className="screen page page--grouped">
+    <div className={`page${page === 'main' ? '' : ' page--sub'}`} key={page}>
       {page === 'main' && (
         <>
-          <header className="page__head">
-            <h1 className="h-page">{t.settings.title}{platform !== 'android' && <span className="acc">.</span>}</h1>
-          </header>
-            <div className="settings-groups">
-              <Group label={t.settings.appearance}>
-                <Row icon="moon" name={t.settingsPages.appearance.title} chevron onClick={() => setPage('appearance')} />
-                <Row icon="layout" name={t.settings.viewSettings} chevron onClick={() => setPage('views')} />
-                <Row icon="layout" name={t.settings.widgets} hint={t.settings.widgetsSoon} />
-              </Group>
-              <Group label={t.settingsGroups.permissions}>
-                <Row icon="bell" name={t.settingsPages.notifications.title} chevron onClick={() => setPage('notifications')} />
-                <Row icon="calendar" name={t.settingsPages.phone.title} chevron onClick={() => setPage('phone')} />
-              </Group>
-              <Group>
-                <ChoiceRow icon="globe" name={t.settings.language} ariaLabel={t.settings.language} value={settings.locale ?? ''}
-                  onChange={(v) => set({ locale: isLocale(v) ? v : null })}
-                  options={[{ value: '', label: t.settings.languageSystem }, ...LOCALES.map((l) => ({ value: l, label: `${l.toUpperCase()} · ${LOCALE_NAMES[l]}` }))]} />
-              </Group>
-              <Group label={t.settingsGroups.work}>
-                <Row icon="chart" name={t.settingsPages.summary.title} chevron onClick={() => setPage('summary')} />
-                <Row icon="layout" name={t.settingsPages.pay.title} chevron onClick={() => setPage('pay')} />
-              </Group>
-              <Group label={t.settingsGroups.data}>
-                <Row icon="upload" name={t.settingsPages.backup.title} chevron onClick={() => setPage('backup')} />
-                <Row icon="refresh" name={t.settingsPages.updates.title} chevron onClick={() => setPage('updates')} />
-                <Row icon="info" name={t.settingsPages.about.title} chevron onClick={() => setPage('about')} />
-              </Group>
-            </div>
+          <Title>{t.settings.title}</Title>
+          <Group>
+            <Row icon="palette" name={t.settingsPages.appearance.title} value={{ light: t.settings.themeLight, dark: t.settings.themeDark, system: t.settings.themeSystem }[settings.theme]} chevron onClick={() => setPage('appearance')} />
+            <Row icon="eye" name={t.settings.viewSettings} value={t.views[settings.defaultView]} chevron onClick={() => setPage('views')} />
+            <Row icon="layout" name={t.settings.widgets} chevron onClick={() => setPage('widgets')} />
+            <ChoiceRow
+              icon="globe"
+              name={t.settings.language}
+              ariaLabel={t.settings.language}
+              value={settings.locale ?? ''}
+              onChange={(v) => set({ locale: isLocale(v) ? v : null })}
+              options={[{ value: '', label: t.settings.languageSystem }, ...LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))]}
+            />
+          </Group>
+          <Group>
+            <Row icon="bell" name={t.settingsPages.notifications.title} value={settings.notifications.enabled ? leadLabel(settings.notifications.leadMinutes, t) : t.common.off} chevron onClick={() => setPage('notifications')} />
+            <Row icon="wallet" name={t.settingsPages.pay.title} value={settings.pay.hourlyRate === null ? undefined : `${formatMoney(settings.pay.hourlyRate, settings.pay.currency, locale)}/${t.calendar.hoursShort}`} chevron onClick={() => setPage('pay')} />
+            <Row icon="chart" name={t.settingsPages.summary.title} value={rangeLabel} chevron onClick={() => setPage('summary')} />
+          </Group>
+          <Group>
+            <Row icon="calendar" name={t.settingsPages.phone.title} value={accessLabel} chevron onClick={() => setPage('phone')} />
+            <Row icon="save" name={t.settingsPages.backup.title} value={lastExport ? formatDate(locale, new Date(lastExport), 'dayMonth') : undefined} chevron onClick={() => setPage('backup')} />
+            {update.status.kind !== 'unsupported' && <Row icon="refresh" name={t.settingsPages.updates.title} chevron onClick={() => setPage('updates')} />}
+            <Row icon="info" name={t.settingsPages.about.title} value={version} chevron onClick={() => setPage('about')} />
+          </Group>
+          <p className="note note--c">{t.settings.privacyNote}</p>
         </>
       )}
-      {SECTION_PAGES.includes(page) && page !== 'main' && (
+      {SECTION_PAGES.includes(page) && (
         <>
-          <div className="page__bar page__bar--back">
-            <button type="button" className="gbtn back" onClick={() => setPage('main')}>
-              <Icon name="chevronLeft" /> <span>{t.settings.title}</span>
-            </button>
-          </div>
-          <header className="page__head">
-            <h1 className="h-page">{sectionText[page as keyof typeof sectionText].title}</h1>
-            <p className="lede">{sectionText[page as keyof typeof sectionText].lede}</p>
-          </header>
+          <BackBar title={sectionText[page as keyof typeof sectionText].title} backLabel={t.common.back} onBack={() => setPage('main')} />
+          {page !== 'appearance' && page !== 'views' && <p className="note note--c">{sectionText[page as keyof typeof sectionText].lede}</p>}
         </>
       )}
 
       {page === 'appearance' && (
       <>
       <Dialog
-        open={pendingAppearance !== null}
-        onClose={() => setPendingAppearance(null)}
+        open={pendingAccent !== null}
+        onClose={() => setPendingAccent(null)}
         title={t.appIcon.warnTitle}
         message={t.appIcon.warnBody}
         actions={[
-          { label: t.appIcon.change, kind: 'primary', onClick: () => void confirmAppearance() },
-          { label: t.appIcon.keep, kind: 'plain', onClick: () => setPendingAppearance(null) },
+          { label: t.appIcon.change, kind: 'primary', onClick: () => void confirmAccent() },
+          { label: t.appIcon.keep, kind: 'plain', onClick: () => setPendingAccent(null) },
         ]}
       />
-      <Group label={t.settings.appearance}>
-        <Row icon="moon" name={t.settings.theme} stack>
-          <Segmented<ThemeSetting>
-            label={t.settings.theme}
-            value={settings.theme}
-            onChange={(theme) => set({ theme })}
-            options={[
-              { value: 'light', label: t.settings.themeLight },
-              { value: 'dark', label: t.settings.themeDark },
-              { value: 'system', label: t.settings.themeSystem },
-            ]}
-          />
-        </Row>
-        {settings.theme === 'dark' && (
-          <Row icon="moon" name={t.settings.oled} hint={t.settings.oledHint}>
-            <Switch checked={settings.oled} onChange={(oled) => changeAppearance({ oled })} label={t.settings.oled} />
-          </Row>
-        )}
-        <Row icon="palette" name={t.settings.accent} hint={`${accentName(settings.accent)} · ${t.appIcon.hint}`} stack>
-          <Swatches colors={presets} value={settings.accent} onChange={(accent) => changeAppearance({ accent })} names={accentName} custom={t.settings.customColor} columns={5} shade={swatchShade} />
-        </Row>
-        {isNative && (
-          <Row icon="vibrate" name={t.settings.haptics} hint={t.settings.hapticsHint}>
+      <Group label={t.settings.theme}>
+        <Segmented<ThemeSetting>
+          label={t.settings.theme}
+          value={settings.theme}
+          onChange={(theme) => set({ theme })}
+          options={[
+            { value: 'light', label: t.settings.themeLight },
+            { value: 'dark', label: t.settings.themeDark },
+            { value: 'system', label: t.settings.themeSystem },
+          ]}
+        />
+      </Group>
+      {isNative && (
+        <Group>
+          <Row name={t.settings.haptics} hint={t.settings.hapticsHint}>
             <Switch checked={settings.haptics} onChange={(haptics) => set({ haptics })} label={t.settings.haptics} />
           </Row>
-        )}
+        </Group>
+      )}
+      <SectionTitle right={accentName(settings.accent)}>{t.settings.accent}</SectionTitle>
+      <div className="card swcard">
+        <Swatches
+          colors={presets.includes(settings.accent.toUpperCase()) ? presets : [...presets, settings.accent.toUpperCase()]}
+          value={settings.accent}
+          onChange={changeAccent}
+          names={accentName}
+          shade={swatchShade}
+          onAdd={() => setPickingAccent(true)}
+          addLabel={t.colourPicker.title}
+        />
+      </div>
+      <ColourPickerSheet
+        open={pickingAccent}
+        onClose={() => setPickingAccent(false)}
+        onSave={(hex) => {
+          setPickingAccent(false);
+          changeAccent(hex);
+        }}
+      />
+      <Group label={t.appIcon.label}>
+        <div className="appicon">
+          <AppMark />
+          <p>
+            <b>{t.appIcon.follows}</b>
+            <span>{t.appIcon.hint}</span>
+          </p>
+        </div>
       </Group>
       </>
       )}
 
       {page === 'views' && (
       <>
-      <Group label={t.settings.viewSettings}>
-        <ChoiceRow icon="layout" name={t.settings.defaultView} ariaLabel={t.settings.defaultView} value={settings.defaultView}
-          onChange={(v) => set({ defaultView: v as ViewMode })}
+      <Group label={t.settings.defaultView}>
+        <Segmented<ViewMode> label={t.settings.defaultView} value={settings.defaultView} onChange={(defaultView) => set({ defaultView })}
           options={(['day', 'week', 'month', 'agenda'] as const).map((v) => ({ value: v, label: t.views[v] }))} />
-        <ChoiceRow icon="layout" name={t.settings.monthStyle} ariaLabel={t.settings.monthStyle} value={settings.monthStyle}
-          onChange={(v) => set({ monthStyle: v as MonthStyle })}
+      </Group>
+      <Group label={t.settings.monthStyle} footer={t.shiftDisplay.monthHint}>
+        <Segmented<MonthStyle> label={t.settings.monthStyle} value={settings.monthStyle} onChange={(monthStyle) => set({ monthStyle })}
           options={[{ value: 'compact', label: t.settings.monthCompact }, { value: 'detailed', label: t.settings.monthDetailed }]} />
       </Group>
-      <Group label={t.shiftDisplay.detailedTitle} footer={t.shiftDisplay.detailedHint}>
-        <ChoiceRow icon="layout" name={t.shiftDisplay.detailedTitle} ariaLabel={t.shiftDisplay.detailedTitle} value={settings.monthDetailedShift}
-          onChange={(v) => set({ monthDetailedShift: v as MonthDetailedShift })}
-          options={[{ value: 'compact', label: t.shiftDisplay.detailedCompact }, { value: 'full', label: t.shiftDisplay.detailedFull }]} />
+      <Group label={t.shiftDisplay.compactTitle}>
+        <Segmented<MonthCompactShift> label={t.shiftDisplay.compactTitle} value={settings.monthCompactShift} onChange={(monthCompactShift) => set({ monthCompactShift })}
+          options={[{ value: 'fill', label: t.shiftDisplay.compactFill }, { value: 'mark', label: t.shiftDisplay.compactMark }]} />
       </Group>
-      <Group label={t.shiftDisplay.compactTitle} footer={t.shiftDisplay.compactHint}>
-        <ChoiceRow icon="layout" name={t.shiftDisplay.compactTitle} ariaLabel={t.shiftDisplay.compactTitle} value={settings.monthCompactShift}
-          onChange={(v) => set({ monthCompactShift: v as MonthCompactShift })}
-          options={[{ value: 'dot', label: t.shiftDisplay.compactDot }, { value: 'line', label: t.shiftDisplay.compactLine }]} />
+      <Group label={t.shiftDisplay.detailedTitle}>
+        <Segmented<MonthDetailedShift> label={t.shiftDisplay.detailedTitle} value={settings.monthDetailedShift} onChange={(monthDetailedShift) => set({ monthDetailedShift })}
+          options={[{ value: 'short', label: t.shiftDisplay.detailedShort }, { value: 'name', label: t.shiftDisplay.detailedName }]} />
       </Group>
       </>
       )}
 
+      {page === 'widgets' && <WidgetsPage />}
+
       {page === 'pay' && (
-      <Group label={t.pay.title} footer={t.pay.hint}>
-        <Row icon="globe" name={t.pay.rate}>
+      <Group>
+        <Row icon="wallet" name={t.pay.rate}>
           <input
             className="row-select"
             type="number"
@@ -279,7 +299,7 @@ export function SettingsScreen() {
             onChange={(e) => set({ pay: { ...settings.pay, hourlyRate: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) } })}
           />
         </Row>
-        <Row icon="globe" name={t.pay.currency}>
+        <Row icon="wallet" name={t.pay.currency}>
           <input
             className="row-select"
             type="text"
@@ -293,7 +313,7 @@ export function SettingsScreen() {
         <ChoiceRow icon="clock" name={t.pay.overtimeAfter} ariaLabel={t.pay.overtimeAfter} value={settings.pay.overtimeAfterHours == null ? '' : String(settings.pay.overtimeAfterHours)}
           onChange={(v) => set({ pay: { ...settings.pay, overtimeAfterHours: v === '' ? null : Number(v) } })}
           options={[{ value: '', label: t.pay.overtimeOff }, ...[35, 38, 40, 42, 48].map((h) => ({ value: String(h), label: String(h) }))]} />
-        <ChoiceRow icon="layout" name={t.pay.multiplier} ariaLabel={t.pay.multiplier} value={String(settings.pay.overtimeMultiplier)}
+        <ChoiceRow icon="plus" name={t.pay.multiplier} ariaLabel={t.pay.multiplier} value={String(settings.pay.overtimeMultiplier)}
           onChange={(v) => set({ pay: { ...settings.pay, overtimeMultiplier: Number(v) } })}
           options={[1.25, 1.5, 2, 2.5].map((m) => ({ value: String(m), label: `×${m}` }))} />
       </Group>
@@ -314,13 +334,13 @@ export function SettingsScreen() {
 
       {page === 'phone' && (
       <Group label={t.calendarSync.title} footer={cal.access === 'unavailable' ? t.calendarSync.unavailable : cal.access === 'full' ? <>{t.calendarSync.pushHint}<br /><br />{t.calendarSync.footer}</> : t.calendarSync.footer}>
-        <Row icon="lock" name={t.calendarSync.accessRow} value={<><i className={`dot dot--${cal.access}`} />{accessLabel}</>} />
+        <Row icon="lock" name={t.calendarSync.accessRow} value={<><i className={`state state--${cal.access}`} />{accessLabel}</>} />
         {(cal.access === 'prompt' || cal.access === 'writeOnly' || cal.access === 'denied') && (
           <Row name={cal.access === 'prompt' ? t.calendarSync.explainerRead : cal.access === 'writeOnly' ? t.calendarSync.writeOnlyHint : t.calendarSync.deniedHint} stack>
             {/* Android can ask once more after a denial; if the user ticked "don't ask again"
                 the system shows nothing and the state stays denied. iOS never re-asks. */}
             {(cal.access === 'prompt' || (cal.access === 'denied' && platform === 'android')) && (
-              <button type="button" className="btn btn--small" onClick={async () => {
+              <button type="button" className="btn" onClick={async () => {
                 const a = await cal.request();
                 if (a === 'full') setCal({ showDeviceEvents: true });
               }}>
@@ -331,9 +351,6 @@ export function SettingsScreen() {
         )}
         {cal.access === 'full' && (
           <>
-            <Row icon="eye" name={t.calendarSync.showEvents}>
-              <Switch checked={settings.calendar.showDeviceEvents} onChange={(v) => setCal({ showDeviceEvents: v })} label={t.calendarSync.showEvents} />
-            </Row>
             {settings.calendar.showDeviceEvents && (
               <Row icon="calendar" name={t.calendarSync.visible} value={fill(t.calendarSync.countOf, { n: visibleCount, total: cal.calendars.filter((c) => c.id !== cal.slateCalendarId).length })} chevron onClick={() => setPage('calendars')} />
             )}
@@ -345,7 +362,7 @@ export function SettingsScreen() {
                   <ChoiceRow icon="calendar" name={t.calendarSync.target} ariaLabel={t.calendarSync.target} value={settings.calendar.targetCalendarId ?? ''}
                   onChange={(v) => setCal({ targetCalendarId: v || null })}
                   options={[{ value: '', label: t.calendarSync.targetSlate }, ...writable.filter((c) => c.id !== cal.slateCalendarId || settings.calendar.targetCalendarId === c.id).map((c) => ({ value: c.id, label: `${c.name}${c.account ? ` (${c.account})` : ''}` }))]} />
-                <Row icon="briefcase" name={t.calendarSync.pushShifts}>
+                <Row icon="rota" name={t.calendarSync.pushShifts}>
                   <Switch checked={settings.calendar.pushShifts} onChange={(v) => setCal({ pushShifts: v })} label={t.calendarSync.pushShifts} />
                 </Row>
                 <Row
@@ -366,7 +383,7 @@ export function SettingsScreen() {
       )}
 
       {page === 'backup' && (
-      <Group label={t.settings.backup} footer={t.settings.backupFooter}>
+      <Group footer={t.settings.backupFooter}>
         <Row
           icon="upload"
           name={t.settings.export}
@@ -397,7 +414,7 @@ export function SettingsScreen() {
       {page === 'summary' && <SummaryRangePage />}
 
       {page === 'updates' && update.status.kind !== 'unsupported' && (
-        <Group label={t.update.title} footer={t.update.footer}>
+        <Group footer={t.update.footer}>
           <Row
             icon={update.status.kind === 'upToDate' ? 'check' : 'refresh'}
             name={
@@ -415,13 +432,12 @@ export function SettingsScreen() {
             }
           >
             {(update.status.kind === 'available' || update.status.kind === 'needsPermission') && (
-              <button type="button" className="btn" onClick={() => void update.install()}>{t.update.install}</button>
+              <button type="button" className="pill pill--accent" onClick={() => void update.install()}>{t.update.install}</button>
             )}
-            {update.status.kind === 'upToDate' && <Icon name="check" className="update-latest" />}
             {update.status.kind !== 'installing' && (
               <button
                 type="button"
-                className="btn btn--ghost"
+                className="pill"
                 disabled={update.status.kind === 'checking' || update.status.kind === 'idle'}
                 onClick={() => void update.check()}
               >
@@ -434,20 +450,20 @@ export function SettingsScreen() {
 
       {page === 'about' && (
       <>
-      <Group label={t.settings.about} footer={t.settings.privacyNote}>
+      <Group footer={t.settings.privacyNote}>
         <Row icon="info" name="Slate" hint={<>{t.settings.aboutText}<br />{t.settings.fonts}</>} value={version} />
       </Group>
       <Group>
         <Row icon="info" name={t.settings.legalTerms} chevron onClick={() => openLegal('terms')} />
         <Row icon="lock" name={t.settings.legalPrivacy} chevron onClick={() => openLegal('privacy')} />
-        <Row icon="layout" name={t.settings.legalWebsite} chevron onClick={() => window.open(WEBSITE_URL, '_blank', 'noopener')} />
+        <Row icon="globe" name={t.settings.legalWebsite} chevron onClick={() => window.open(WEBSITE_URL, '_blank', 'noopener')} />
       </Group>
       </>
       )}
 
       {page === 'backup' && (
         <Group>
-          <Row name={t.settings.erase} danger onClick={() => setConfirmErase(true)} />
+          <Row icon="trash" name={t.settings.erase} danger onClick={() => setConfirmErase(true)} />
         </Group>
       )}
 
@@ -518,7 +534,7 @@ function NotificationsPage({ settings, setNotify }: { settings: NotificationSett
         {settings.enabled && perm !== 'unsupported' && (
           <Row icon="info" name={permText}>
             {perm === 'prompt' && (
-              <button type="button" className="btn" onClick={async () => { await requestPermission(); refresh(); }}>{t.notify.allow}</button>
+              <button type="button" className="pill pill--accent" onClick={async () => { await requestPermission(); refresh(); }}>{t.notify.allow}</button>
             )}
           </Row>
         )}
@@ -535,7 +551,7 @@ function NotificationsPage({ settings, setNotify }: { settings: NotificationSett
             <Row icon="calendar" name={t.notify.events}>
               <Switch label={t.notify.events} checked={settings.events} onChange={(events) => setNotify({ events })} />
             </Row>
-            <Row icon="layout" name={t.notify.shifts}>
+            <Row icon="rota" name={t.notify.shifts}>
               <Switch label={t.notify.shifts} checked={settings.shifts} onChange={(shifts) => setNotify({ shifts })} />
             </Row>
           </Group>
@@ -543,7 +559,7 @@ function NotificationsPage({ settings, setNotify }: { settings: NotificationSett
             <Row icon="refresh" name={t.notify.newVersion}>
               <Switch label={t.notify.newVersion} checked={settings.newVersion} onChange={(newVersion) => setNotify({ newVersion })} />
             </Row>
-            <Row icon="info" name={t.notify.donate} hint={t.notify.donateHint}>
+            <Row icon="coffee" name={t.notify.donate} hint={t.notify.donateHint}>
               <Switch label={t.notify.donate} checked={settings.donate} onChange={(donate) => setNotify({ donate })} />
             </Row>
           </Group>
