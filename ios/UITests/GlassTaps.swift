@@ -81,6 +81,11 @@ final class GlassTaps: XCTestCase {
         let notes = app.webViews.textViews.firstMatch
         see(notes, "the notes field")
         XCTAssertTrue(becomes("exists == true", app.keyboards.firstMatch), "no keyboard")
+        // The sheet scrolls under the finger until the field shows above the keyboard's own bar.
+        let screen = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 1...5 where notes.frame.maxY > app.keyboards.firstMatch.frame.minY - 110 {
+            screen.withOffset(CGVector(dx: 200, dy: 440)).press(forDuration: 0.05, thenDragTo: screen.withOffset(CGVector(dx: 200, dy: 180)))
+        }
         notes.tap()
         notes.typeText("Room 4")
         picture("notes")
